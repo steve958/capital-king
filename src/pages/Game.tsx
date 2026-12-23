@@ -7,9 +7,10 @@ import TransitionWrapper from "../components/TransitionWrapper";
 import { useGameLogic } from "../hooks/useGameLogic";
 import { useNavigate } from "react-router-dom";
 import { loadCountries } from "../utilities/dataLoader";
-import { attemptUpdateHighScores } from "../utilities/highScores"; // Updated import
+import { attemptUpdateHighScores, createScoreId } from "../utilities/highScores"; // Updated import
 import Countdown, { CountdownRendererFn } from "react-countdown";
 import {
+    Alert,
     Container,
     Card,
     CardContent,
@@ -46,6 +47,9 @@ const Game: React.FC = () => {
     const [hasSubmitted, setHasSubmitted] = useState(false);
     const [idError, setIdError] = useState(false);
     const [highScoreStatus, setHighScoreStatus] = useState<'success' | 'failure' | null>(null); // New state
+    const [scoreId] = useState(createScoreId);
+    const [submitting, setSubmitting] = useState(false);
+    const [submitFailed, setSubmitFailed] = useState(false);
 
     useEffect(() => {
         // Simulate data loading delay if needed
@@ -69,6 +73,25 @@ const Game: React.FC = () => {
         setSnackbarOpen(true);
         setTransitionIn(false);
         setTimeout(() => setTransitionIn(true), 1100);
+    };
+
+    const handleSubmit = async () => {
+        if (playerId.length !== 5) {
+            setIdError(true);
+            return;
+        }
+        setSubmitting(true);
+        setSubmitFailed(false);
+        try {
+            const isHighScore = await attemptUpdateHighScores(score, playerId, scoreId);
+            setHighScoreStatus(isHighScore ? 'success' : 'failure');
+            setHasSubmitted(true);
+        } catch (error) {
+            console.error("Error submitting score:", error);
+            setSubmitFailed(true);
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     const renderer: CountdownRendererFn = ({ seconds, completed }) => {
@@ -137,29 +160,24 @@ const Game: React.FC = () => {
                                             setIdError(false);
                                         }
                                     }}
+                                    disabled={submitting}
                                     error={idError}
                                     helperText={idError ? "Player ID must be exactly 5 characters" : ""}
                                     inputProps={{ maxLength: 5, style: { textTransform: 'uppercase' } }}
                                 />
-                                <Button
-                                    variant="contained"
-                                    onClick={async () => {
-                                        if (playerId.length !== 5) {
-                                            setIdError(true);
-                                            return;
-                                        }
-                                        // Attempt to update high scores
-                                        const isHighScore = await attemptUpdateHighScores(score, playerId);
-                                        if (isHighScore) {
-                                            setHighScoreStatus('success');
-                                        } else {
-                                            setHighScoreStatus('failure');
-                                        }
-                                        setHasSubmitted(true);
-                                    }}
-                                >
-                                    Submit
+                                {submitFailed && (
+                                    <Alert severity="error">
+                                        Couldn't submit your score. Check your connection and try again.
+                                    </Alert>
+                                )}
+                                <Button variant="contained" onClick={handleSubmit} disabled={submitting}>
+                                    {submitting ? "Submitting..." : submitFailed ? "Retry" : "Submit"}
                                 </Button>
+                                {submitFailed && !submitting && (
+                                    <Button onClick={() => navigate("/")}>
+                                        Leave without saving
+                                    </Button>
+                                )}
                             </Stack>
                         ) : (
                             <Stack spacing={2} sx={{ marginTop: '20px' }}>

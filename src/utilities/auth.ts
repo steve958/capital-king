@@ -1,5 +1,6 @@
 import { signInAnonymously } from 'firebase/auth';
 import { auth } from './firestoreConfig';
+import { withTimeout } from './withTimeout';
 
 let pendingSignIn: Promise<void> | null = null;
 
@@ -12,9 +13,9 @@ async function signIn(): Promise<void> {
     }
 }
 
-/** Signs in anonymously if needed. A failed attempt (e.g. offline) is retried on the next call. */
+/** Signs in anonymously if needed. A failed or stuck attempt (e.g. offline) is retried on the next call. */
 export function ensureSignedIn(): Promise<void> {
-    pendingSignIn ??= signIn().catch((error) => {
+    pendingSignIn ??= withTimeout(signIn(), 10000).catch((error) => {
         pendingSignIn = null;
         throw error;
     });

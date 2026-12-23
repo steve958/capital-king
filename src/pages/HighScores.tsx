@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { Container, Typography, List, ListItem, ListItemText, Button, CircularProgress } from '@mui/material'
+import React, { useCallback, useEffect, useState } from 'react'
+import { Alert, Container, Typography, List, ListItem, ListItemText, Button, CircularProgress } from '@mui/material'
 import { getHighScores, HighScore } from '../utilities/highScores'
 import { useNavigate } from 'react-router-dom'
 import crown from '../assets/crown.png'
@@ -8,15 +8,24 @@ const HighScores: React.FC = () => {
     const navigate = useNavigate();
     const [scores, setScores] = useState<HighScore[]>([]);
     const [loading, setLoading] = useState(true);
+    const [failed, setFailed] = useState(false);
+
+    const loadScores = useCallback(async () => {
+        setLoading(true);
+        setFailed(false);
+        try {
+            setScores(await getHighScores());
+        } catch (error) {
+            console.error('Error loading high scores:', error);
+            setFailed(true);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
 
     useEffect(() => {
-        (async () => {
-            setLoading(true);
-            const fetchedScores = await getHighScores();
-            setScores(fetchedScores);
-            setLoading(false);
-        })();
-    }, []);
+        loadScores();
+    }, [loadScores]);
 
     return (
         <Container style={{ marginTop: '20px', justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -25,6 +34,14 @@ const HighScores: React.FC = () => {
             </Typography>
             {loading ? (
                 <CircularProgress sx={{ margin: '20px' }} />
+            ) : failed ? (
+                <Alert
+                    severity="error"
+                    sx={{ margin: '20px 0', alignItems: 'center' }}
+                    action={<Button color="inherit" onClick={loadScores}>Retry</Button>}
+                >
+                    Couldn't load high scores. Check your connection.
+                </Alert>
             ) : (
                 <List>
                     {scores.map((s, index) => (

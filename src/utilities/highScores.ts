@@ -1,14 +1,16 @@
 // highScores.ts (Utilities)
 import { db } from './firestoreConfig';
 import { ensureSignedIn } from './auth';
+import { withTimeout } from './withTimeout';
 import {
     collection,
-    addDoc,
+    doc,
     serverTimestamp,
     query,
     orderBy,
     limit,
-    getDocs,
+    getDocsFromServer,
+    runTransaction,
 } from 'firebase/firestore';
 
 export interface HighScore {
@@ -19,66 +21,58 @@ export interface HighScore {
 
 const scoresCollection = collection(db, 'scores');
 
-/**
- * Retrieves the current top high scores, limited to the specified number.
- * @param limitNumber The number of top scores to retrieve.
- * @returns A promise that resolves to an array of HighScore objects.
- */
-export async function getHighScores(limitNumber: number = 8): Promise<HighScore[]> {
+/** Creates the ID a game's score is saved under. Reuse it when retrying, so the score is never saved twice. */
+export function createScoreId(): string {
+    return doc(scoresCollection).id;
+}
+
+async function fetchTopScores(limitNumber: number) {
     await ensureSignedIn();
     const q = query(scoresCollection, orderBy('score', 'desc'), limit(limitNumber));
-    const snapshot = await getDocs(q);
-    const scores: HighScore[] = [];
-    snapshot.forEach(doc => {
-        const data = doc.data();
-        scores.push({
-            score: data.score,
-            date: data.date,
-            playerId: data.playerId
-        });
-    });
-    return scores;
+    // Unlike getDocs, this fails when offline instead of returning an empty list from the cache.
+    return (await getDocsFromServer(q)).docs;
 }
 
 /**
- * Attempts to add a new high score to the database if it qualifies for the top scores.
- * @param newScore The player's score to be evaluated.
- * @param playerId The player's unique identifier.
- * @returns A promise that resolves to a boolean indicating whether the score was added.
+ * Retrieves the current top high scores, limited to the specified number.
+ * Rejects if the server cannot be reached.
  */
-export async function attemptUpdateHighScores(newScore: number, playerId: string): Promise<boolean> {
-    const topScores = await getHighScores();
+export function getHighScores(limitNumber: number = 8): Promise<HighScore[]> {
+    return withTimeout(fetchTopScores(limitNumber).then((docs) => docs.map((d) => {
+        const data = d.data();
+        return { score: data.score, date: data.date, playerId: data.playerId };
+    })));
+}
 
-    // If there are fewer than 8 scores, the new score automatically qualifies
-    if (topScores.length < 8) {
-        await addDoc(scoresCollection, {
+async function saveIfTopScore(newScore: number, playerId: string, scoreId: string): Promise<boolean> {
+    const topScores = await fetchTopScores(8);
+
+    // An earlier attempt was saved, but its response never arrived
+    if (topScores.some((d) => d.id === scoreId)) return true;
+
+    if (topScores.length >= 8 && newScore <= topScores[topScores.length - 1].data().score) {
+        return false;
+    }
+
+    // A transaction fails when offline, whereas addDoc would wait silently for a connection.
+    const scoreRef = doc(scoresCollection, scoreId);
+    await runTransaction(db, async (transaction) => {
+        if ((await transaction.get(scoreRef)).exists()) return;
+        transaction.set(scoreRef, {
             score: newScore,
             playerId,
             date: new Date().toISOString(),
             timestamp: serverTimestamp()
         });
-        return true;
-    }
+    });
+    return true;
+}
 
-    // Check if the new score is higher than the lowest score in the top 8
-    const lowestTopScore = topScores[topScores.length - 1].score;
-    if (newScore > lowestTopScore) {
-        await addDoc(scoresCollection, {
-            score: newScore,
-            playerId,
-            date: new Date().toISOString(),
-            timestamp: serverTimestamp()
-        });
-
-        // Optional: Remove the lowest score to maintain only top 8
-        // This requires identifying the specific document to delete
-        // Implement this if your use case requires only top 8 to be stored
-        // Note: Firestore doesn't support ordering queries with limit and deletion directly
-        // Additional logic is needed to identify and delete the lowest score
-
-        return true;
-    }
-
-    // Score does not qualify for top 8
-    return false;
+/**
+ * Saves a score if it qualifies for the top 8. Rejects if the server cannot be reached.
+ * @param scoreId ID from createScoreId; pass the same one when retrying.
+ * @returns Whether the score made it to the top 8.
+ */
+export function attemptUpdateHighScores(newScore: number, playerId: string, scoreId: string): Promise<boolean> {
+    return withTimeout(saveIfTopScore(newScore, playerId, scoreId));
 }
