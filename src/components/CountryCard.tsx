@@ -29,7 +29,11 @@ const CountryCard: React.FC<CountryCardProps> = ({ country, options, onSelect, f
                     <img
                         src={flagUrl}
                         alt={`Flag of ${country}`}
-                        style={flagStyle}
+                        style={{
+                            ...flagStyle,
+                            // Outlines the flag's own shape, so white edges stand out from the card (and Nepal isn't boxed in)
+                            filter: 'drop-shadow(0 0 1px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.5))',
+                        }}
                         onError={() => setImgError(true)}
                         loading="lazy"
                     />

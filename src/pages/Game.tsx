@@ -162,7 +162,7 @@ const Game: React.FC = () => {
                                     }}
                                     disabled={submitting}
                                     error={idError}
-                                    helperText={idError ? "Player ID must be exactly 5 characters" : ""}
+                                    helperText={idError ? "Player ID must be exactly 5 characters" : "Everyone can see this, so don't use your real name."}
                                     inputProps={{ maxLength: 5, style: { textTransform: 'uppercase' } }}
                                 />
                                 {submitFailed && (
