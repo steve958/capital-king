@@ -31,6 +31,24 @@ To build from a terminal, set `JAVA_HOME` to Android Studio's bundled JDK and `A
 | Icon, colors, splash screen | `android/app/src/main/res/` |
 | Back button | `src/hooks/useAndroidBackButton.ts` |
 
+### Release build for Google Play
+
+Release builds are signed with the upload key described in `android/keystore.properties`, which is not in git:
+
+```properties
+storeFile=C:/path/to/capital-king-upload.jks
+storePassword=...
+keyAlias=upload
+keyPassword=...
+```
+
+1. Increase `versionCode` in `android/app/build.gradle`; Google Play rejects a number it has already seen. Update `versionName` too.
+2. Run `npm run android:sync`.
+3. In `android/`, run `.\gradlew bundleRelease`.
+4. Upload `android/app/build/outputs/bundle/release/app-release.aab` in the Play Console.
+
+### Known limitation
+
 Android Gradle Plugin 8.13 does not work with Gradle 9.6 or newer, so keep the wrapper on 9.5 until the plugin is upgraded.
 
 ---
