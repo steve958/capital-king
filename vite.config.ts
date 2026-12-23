@@ -2,10 +2,12 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     VitePWA({
+      // The Android app ships its assets in the APK; a service worker would serve stale ones after updates.
+      disable: mode === 'android',
       registerType: 'autoUpdate',
       manifest: {
         name: 'CapitalKing',
@@ -34,4 +36,4 @@ export default defineConfig({
       }
     })
   ]
-})
+}))

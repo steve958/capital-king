@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Button, Container, Stack, Typography, Alert } from "@mui/material";
 import { useNavigate } from "react-router-dom";
+import { Capacitor } from "@capacitor/core";
+import { App as NativeApp } from "@capacitor/app";
 import crown from '../assets/crown.png'
 
 const Home: React.FC = () => {
@@ -8,6 +10,10 @@ const Home: React.FC = () => {
     const [closeAttempted, setCloseAttempted] = useState(false);
 
     const handleCloseGame = () => {
+        if (Capacitor.isNativePlatform()) {
+            NativeApp.exitApp();
+            return;
+        }
         window.open("", "_self");
         window.close();
         // If window.close() doesn't work, we show a message.
