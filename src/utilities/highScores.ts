@@ -1,5 +1,6 @@
 // highScores.ts (Utilities)
 import { db } from './firestoreConfig';
+import { ensureSignedIn } from './auth';
 import {
     collection,
     addDoc,
@@ -24,6 +25,7 @@ const scoresCollection = collection(db, 'scores');
  * @returns A promise that resolves to an array of HighScore objects.
  */
 export async function getHighScores(limitNumber: number = 8): Promise<HighScore[]> {
+    await ensureSignedIn();
     const q = query(scoresCollection, orderBy('score', 'desc'), limit(limitNumber));
     const snapshot = await getDocs(q);
     const scores: HighScore[] = [];
