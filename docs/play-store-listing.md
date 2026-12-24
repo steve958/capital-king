@@ -1,47 +1,127 @@
 # Google Play listing
 
-## App name (max 30 characters)
+English is the default language. Add Serbian under Store listings > Manage translations.
+
+## English
+
+### App name (max 30 characters)
 
 ```text
 Capital King: World Capitals
 ```
 
-## Short description (max 80 characters)
+### Short description (max 80 characters)
 
 ```text
-Name the world's capitals in 5 seconds each. One wrong answer ends the game!
+Name capitals and flags from all over the world. One mistake ends the game!
 ```
 
-## Full description (max 4000 characters)
+### Full description (max 4000 characters)
 
 ```text
-How many capital cities can you name before the clock beats you?
+How many capitals and flags can you name before one mistake ends your game?
 
-Capital King shows you a country and its flag. Pick the right capital from four choices, but be quick: you have 5 seconds, and one wrong answer ends the game.
+Capital King takes you through 197 countries. Pick the right answer from four choices in 5 seconds, or prove you really know it by typing it yourself in 15.
 
-HOW IT WORKS
-• See a country and its flag
-• Choose its capital from four cities
-• Answer within 5 seconds to keep your streak alive
-• Get every one right to finish with a perfect score
+FIVE QUIZZES
+• Capitals: Choose – pick a country's capital from four cities
+• Capitals: Type – write the capital yourself
+• Flags: Choose – pick the country that a flag belongs to
+• Flags: Type – name the country from its flag alone
+• Capital to Country – see a capital and find its country
 
-WHY IT'S HARDER THAN IT SOUNDS
-The wrong answers usually come from the same continent, so guessing won't get you far. You'll need to know your Bratislava from your Ljubljana.
+The wrong choices usually come from the same continent, so guessing won't get you far. You'll need to know your Bratislava from your Ljubljana.
 
-FEATURES
-• 197 capitals and flags from every inhabited continent
-• Quick rounds that fit into a short break
-• An online top 8: enter a 5-character player ID and claim your place
-• Play the quiz offline; you only need a connection for high scores
+A NEW CHALLENGE EVERY DAY
+Everyone gets the same 10 questions, and only one try. Build a streak, then share your result without giving away the answers.
+
+PRACTICE AT YOUR OWN PACE
+Turn off the timer, choose one continent or the whole world, and see the right answer after every mistake. Then repeat the ones you missed.
+
+CLAIM YOUR CROWN
+• 13 achievements to unlock, from Explorer to Capital King
+• Personal bests for every quiz
+• An online top 8 for each quiz: just enter a 5-character player ID
+
+GOOD TO KNOW
+• Play offline; you only need a connection for the online high scores
 • No ads, no purchases and no registration
+• In English and Serbian
 
-Whether you're studying geography, training for quiz night or just settling an argument, see how long you can keep the crown.
+Whether you're studying geography, training for quiz night or settling an argument, see how long you can keep the crown.
 ```
 
-## Release notes for 1.0 (max 500 characters)
+### Release notes for 1.0 (max 500 characters)
 
 ```text
-Welcome to Capital King! Test yourself on 197 capitals and flags, beat the 5-second timer and aim for the online top 8.
+Welcome to Capital King!
+• Five quizzes on 197 capitals and flags
+• Choose from four answers, or type them yourself
+• A new daily challenge every day
+• Practice without a timer
+• 13 achievements and an online top 8 for each quiz
+• In English and Serbian
+```
+
+## Serbian (Latin script)
+
+### App name (max 30 characters)
+
+```text
+Capital King: Glavni gradovi
+```
+
+### Short description (max 80 characters)
+
+```text
+Pogodi glavne gradove i zastave celog sveta. Jedna greška prekida igru!
+```
+
+### Full description (max 4000 characters)
+
+```text
+Koliko glavnih gradova i zastava znaš pre nego što te jedna greška izbaci iz igre?
+
+Capital King te vodi kroz 197 država. Izaberi tačan odgovor među četiri ponuđena za 5 sekundi ili dokaži da ga zaista znaš i upiši ga za 15.
+
+PET KVIZOVA
+• Gradovi: Izbor – izaberi glavni grad među četiri ponuđena
+• Gradovi: Unos – upiši glavni grad
+• Zastave: Izbor – izaberi državu kojoj pripada zastava
+• Zastave: Unos – upiši naziv države samo na osnovu zastave
+• Pronađi državu – vidiš glavni grad i tražiš njegovu državu
+
+Pogrešni odgovori su uglavnom sa istog kontinenta, pa nagađanje neće mnogo pomoći. Moraćeš da razlikuješ Bratislavu od Ljubljane.
+
+SVAKOG DANA NOVI IZAZOV
+Svi dobijaju istih 10 pitanja i samo jedan pokušaj. Igraj iz dana u dan da produžiš niz i podeli rezultat bez otkrivanja odgovora.
+
+VEŽBAJ SVOJIM TEMPOM
+Igraj bez merenja vremena, izaberi jedan kontinent ili ceo svet i posle svake greške pogledaj tačan odgovor. Na kraju ponovi ono što ti je promaklo.
+
+OSVOJI KRUNU
+• 13 dostignuća, od Istraživača do titule Capital King
+• Lični rekord za svaki kviz
+• 8 najboljih na internetu u svakom kvizu: dovoljna je oznaka igrača od 5 znakova
+
+DOBRO JE ZNATI
+• Igraš i bez interneta; veza je potrebna samo za rezultate na internetu
+• Bez reklama, kupovine i registracije
+• Na srpskom i engleskom
+
+Bilo da učiš geografiju, spremaš se za kviz ili rešavaš opkladu, proveri koliko dugo možeš da zadržiš krunu.
+```
+
+### Release notes for 1.0 (max 500 characters)
+
+```text
+Dobro došli u Capital King!
+• Pet kvizova sa 197 glavnih gradova i zastava
+• Izaberi jedan od četiri odgovora ili ga upiši
+• Svakog dana novi izazov
+• Vežba bez merenja vremena
+• 13 dostignuća i 8 najboljih na internetu u svakom kvizu
+• Na srpskom i engleskom
 ```
 
 ## Store settings
