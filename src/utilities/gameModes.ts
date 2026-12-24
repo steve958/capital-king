@@ -1,20 +1,19 @@
 import { Country } from './dataLoader'
-import { isCountryAnswer } from './countryAnswers'
+import { isCapitalAnswer, isCountryAnswer } from './answers'
 
-export type GameModeId = 'capitals' | 'flags' | 'flags-typed'
+export type GameModeId = 'capitals' | 'capitals-typed' | 'flags' | 'flags-typed' | 'countries'
 
 export interface GameMode {
     id: GameModeId
-    /** Button text on Home */
     name: string
-    /** Tab text on High Scores */
-    shortName: string
+    /** The text above the flag or the options */
+    getQuestion: (country: Country) => string
+    /** Whether the flag is what the player must recognise, just decoration, or left out because it gives the answer away */
+    flag: 'question' | 'shown' | 'hidden'
     secondsPerQuestion: number
     /** Whether the player types the answer instead of choosing from four options */
     typed: boolean
-    /** Whether the country's name is the answer, and so must stay hidden */
-    guessCountry: boolean
-    /** Firestore collection. Each mode has its own, so app versions that only know "scores" keep working. */
+    /** Firestore collection, also listed in firestore.rules. The capitals quiz uses "scores", the only one that version 1 of the website knows. */
     scoresCollection: string
     getAnswer: (country: Country) => string
     isCorrect: (country: Country, answer: string) => boolean
@@ -23,36 +22,58 @@ export interface GameMode {
 export const gameModes: GameMode[] = [
     {
         id: 'capitals',
-        name: 'Capitals',
-        shortName: 'Capitals',
+        name: 'Capitals: Choose',
+        getQuestion: country => country.country_name,
+        flag: 'shown',
         secondsPerQuestion: 5,
         typed: false,
-        guessCountry: false,
         scoresCollection: 'scores',
         getAnswer: country => country.capital_city,
         isCorrect: (country, answer) => answer === country.capital_city
     },
     {
+        id: 'capitals-typed',
+        name: 'Capitals: Type',
+        getQuestion: country => country.country_name,
+        flag: 'shown',
+        secondsPerQuestion: 15,
+        typed: true,
+        scoresCollection: 'scores_capitals_typed',
+        getAnswer: country => country.capital_city,
+        isCorrect: isCapitalAnswer
+    },
+    {
         id: 'flags',
         name: 'Flags: Choose',
-        shortName: 'Flags: Choose',
+        getQuestion: () => 'Which country is this?',
+        flag: 'question',
         secondsPerQuestion: 5,
         typed: false,
-        guessCountry: true,
         scoresCollection: 'scores_flags',
         getAnswer: country => country.country_name,
         isCorrect: (country, answer) => answer === country.country_name
     },
     {
         id: 'flags-typed',
-        name: 'Flags: Type (hard)',
-        shortName: 'Flags: Type',
+        name: 'Flags: Type',
+        getQuestion: () => 'Which country is this?',
+        flag: 'question',
         secondsPerQuestion: 15,
         typed: true,
-        guessCountry: true,
         scoresCollection: 'scores_flags_typed',
         getAnswer: country => country.country_name,
         isCorrect: isCountryAnswer
+    },
+    {
+        id: 'countries',
+        name: 'Capital to Country',
+        getQuestion: country => `${country.capital_city} is the capital of...`,
+        flag: 'hidden',
+        secondsPerQuestion: 5,
+        typed: false,
+        scoresCollection: 'scores_countries',
+        getAnswer: country => country.country_name,
+        isCorrect: (country, answer) => answer === country.country_name
     }
 ]
 

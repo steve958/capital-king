@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
-import { Button, Card, CardContent, Stack, TextField } from '@mui/material'
+import { Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material'
+import { Country } from '../utilities/dataLoader'
+import { GameMode } from '../utilities/gameModes'
 import FlagImage from './FlagImage'
 
 interface TypedAnswerCardProps {
-    country: string
-    flagUrl: string
+    mode: GameMode
+    country: Country
     /** What came of the current answer, once there is one */
     result?: 'correct' | 'wrong'
     /** Lets the player skip with an empty answer. Otherwise it's ignored, so an accident can't end the game. */
@@ -16,7 +18,7 @@ interface TypedAnswerCardProps {
 
 /** Stays mounted between questions, so the phone's keyboard stays open. */
 const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
-    country, flagUrl, result, canSkip, onSubmit, onNext, onFlagLoad
+    mode, country, result, canSkip, onSubmit, onNext, onFlagLoad
 }) => {
     const [answer, setAnswer] = useState('')
     const [answerFor, setAnswerFor] = useState(country)
@@ -27,6 +29,7 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
         setAnswer('')
     }
 
+    const correctAnswer = mode.getAnswer(country)
     const empty = !answer.trim()
 
     const handleSubmit = (event: React.FormEvent) => {
@@ -41,19 +44,30 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
     return (
         <Card style={{ margin: '8px 16px' }}>
             <CardContent>
-                <FlagImage key={country} flagUrl={flagUrl} alt="Flag to identify" onLoad={onFlagLoad} />
+                {/* A flag on its own says what to do; the text field's label does the rest */}
+                {mode.flag !== 'question' && (
+                    <Typography variant="h6" textAlign="center" gutterBottom>
+                        {mode.getQuestion(country)}
+                    </Typography>
+                )}
+                <FlagImage
+                    key={country.country_name}
+                    flagUrl={country.flag}
+                    alt={mode.flag === 'question' ? 'Flag to identify' : `Flag of ${country.country_name}`}
+                    onLoad={onFlagLoad}
+                />
                 <Stack component="form" direction="row" spacing={1} onSubmit={handleSubmit} sx={{ alignItems: 'flex-start' }}>
                     <TextField
                         autoFocus
                         fullWidth
                         size="small"
-                        label="Country name"
+                        label={mode.flag === 'question' ? 'Country name' : 'Capital city'}
                         value={answer}
                         onChange={(e) => setAnswer(e.target.value)}
                         color={result === 'correct' ? 'success' : 'primary'}
                         error={result === 'wrong'}
                         focused={result ? true : undefined}
-                        helperText={result === 'correct' ? `Correct: ${country}` : result === 'wrong' ? `It's ${country}` : ' '}
+                        helperText={result === 'correct' ? `Correct: ${correctAnswer}` : result === 'wrong' ? `It's ${correctAnswer}` : ' '}
                         inputProps={{
                             readOnly: result !== undefined,
                             maxLength: 60,

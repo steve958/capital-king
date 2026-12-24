@@ -1,101 +1,85 @@
-import React, { useEffect, useState } from 'react'
-import { Button, Card, CardContent, Container, Stack, Typography } from '@mui/material'
+import React, { useState } from 'react'
+import { Button, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
+import { GameState } from '../hooks/useGameLogic'
+import { useNewAchievements } from '../hooks/useNewAchievements'
+import { saveWonContinent } from '../utilities/achievements'
 import { Country } from '../utilities/dataLoader'
 import { GameMode } from '../utilities/gameModes'
 import { getPersonalBest, savePersonalBest } from '../utilities/personalBest'
 import FlagImage from './FlagImage'
+import MissedCountries from './MissedCountries'
+import NewAchievements from './NewAchievements'
+import ResultCard from './ResultCard'
 import ScoreForm from './ScoreForm'
 
 interface GameResultProps {
     mode: GameMode
+    state: GameState
     practice: boolean
-    /** Counts for the personal best and the online top 8 */
-    ranked: boolean
-    score: number
-    /** How many questions were answered */
-    answeredCount: number
-    winner: boolean
-    /** The question that ended the game, unless it was won or practice */
-    lastCountry?: Country
-    /** Undefined if the time ran out */
-    wrongAnswer?: string
-    missed: Country[]
+    /** Undefined for the whole world */
+    continent?: string
     onPlayAgain: () => void
-    onRepeatMissed: () => void
+    onRepeat: (countries: Country[]) => void
 }
 
-const GameResult: React.FC<GameResultProps> = ({
-    mode, practice, ranked, score, answeredCount, winner, lastCountry, wrongAnswer, missed, onPlayAgain, onRepeatMissed
-}) => {
+const GameResult: React.FC<GameResultProps> = ({ mode, state, practice, continent, onPlayAgain, onRepeat }) => {
+    const { marks, winner, currentCountry, givenAnswer, missed } = state
+    const score = marks.filter(Boolean).length
+    // Only full games count for the personal best and the online top 8
+    const ranked = !practice && !continent
+
     const navigate = useNavigate()
     const [previousBest] = useState(() => getPersonalBest(mode))
-
-    useEffect(() => {
+    const newAchievements = useNewAchievements(() => {
         if (ranked) savePersonalBest(mode, score)
-    }, [ranked, mode, score])
+        if (!practice && continent && winner) saveWonContinent(continent)
+    })
 
     const title = practice
-        ? `Practice: ${score} of ${answeredCount} correct`
+        ? `Practice: ${score} of ${marks.length} correct`
         : winner ? `Winner! Perfect Score: ${score}` : `Game Over! Your Score: ${score}`
 
     return (
-        <Container sx={{ paddingY: '24px' }}>
-            <Card>
-                <CardContent>
-                    <Stack spacing={2} sx={{ maxWidth: '320px', marginX: 'auto' }}>
-                        <Typography variant="h5" textAlign="center">{title}</Typography>
+        <ResultCard title={title}>
+            {ranked && (
+                <Typography textAlign="center">
+                    {score > previousBest ? '👑 New personal best!' : `Personal best: ${previousBest}`}
+                </Typography>
+            )}
+            <NewAchievements achievements={newAchievements} />
 
-                        {ranked && (
-                            <Typography textAlign="center">
-                                {score > previousBest ? '👑 New personal best!' : `Personal best: ${previousBest}`}
-                            </Typography>
-                        )}
+            {!practice && !winner && currentCountry && (
+                <div>
+                    <FlagImage flagUrl={currentCountry.flag} alt={`Flag of ${currentCountry.country_name}`} />
+                    <Typography textAlign="center">
+                        {givenAnswer === undefined ? "Time's up!" : `You answered: ${givenAnswer}`}
+                    </Typography>
+                    <Typography textAlign="center" sx={{ fontWeight: 700 }}>
+                        {mode.flag === 'question'
+                            ? `This is the flag of ${currentCountry.country_name}`
+                            : `${currentCountry.country_name}: ${currentCountry.capital_city}`}
+                    </Typography>
+                </div>
+            )}
 
-                        {lastCountry && (
-                            <div>
-                                <FlagImage flagUrl={lastCountry.flag} alt={`Flag of ${lastCountry.country_name}`} />
-                                <Typography textAlign="center">
-                                    {wrongAnswer === undefined ? "Time's up!" : `You answered: ${wrongAnswer}`}
-                                </Typography>
-                                <Typography textAlign="center" sx={{ fontWeight: 700 }}>
-                                    {mode.guessCountry
-                                        ? `This is the flag of ${lastCountry.country_name}`
-                                        : `${lastCountry.country_name}: ${lastCountry.capital_city}`}
-                                </Typography>
-                            </div>
-                        )}
+            {practice && missed.length > 0 && (
+                <>
+                    <MissedCountries mode={mode} countries={missed} />
+                    <Button variant="contained" onClick={() => onRepeat(missed)}>
+                        Repeat missed ({missed.length})
+                    </Button>
+                </>
+            )}
 
-                        {missed.length > 0 && (
-                            <>
-                                <div>
-                                    <Typography sx={{ fontWeight: 700 }}>To remember:</Typography>
-                                    {missed.map((c) => (
-                                        <Stack key={c.country_name} direction="row" spacing={1} sx={{ alignItems: 'center', marginTop: '8px' }}>
-                                            <img src={c.flag} alt="" style={{ width: '36px', height: '24px', objectFit: 'contain' }} />
-                                            <Typography>
-                                                {mode.guessCountry ? c.country_name : `${c.country_name}: ${c.capital_city}`}
-                                            </Typography>
-                                        </Stack>
-                                    ))}
-                                </div>
-                                <Button variant="contained" onClick={onRepeatMissed}>
-                                    Repeat missed ({missed.length})
-                                </Button>
-                            </>
-                        )}
+            <Button variant="contained" color="secondary" sx={{ color: 'white' }} onClick={onPlayAgain}>
+                Play Again
+            </Button>
 
-                        <Button variant="contained" color="secondary" sx={{ color: 'white' }} onClick={onPlayAgain}>
-                            Play Again
-                        </Button>
+            {ranked && <ScoreForm mode={mode} score={score} />}
 
-                        {ranked && <ScoreForm mode={mode} score={score} />}
-
-                        <Button onClick={() => navigate('/')}>Back to Home</Button>
-                    </Stack>
-                </CardContent>
-            </Card>
-        </Container>
+            <Button onClick={() => navigate('/')}>Back to Home</Button>
+        </ResultCard>
     )
 }
 

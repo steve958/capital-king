@@ -12,11 +12,14 @@ service cloud.firestore {
     }
 
     // One collection per game mode, see src/utilities/gameModes.ts.
+    function isScoreCollection(name) {
+      return name in ['scores', 'scores_capitals_typed', 'scores_flags', 'scores_flags_typed', 'scores_countries'];
+    }
+
     // Scores can't be edited or deleted from the app.
     match /{scores}/{scoreId} {
-      allow read: if scores in ['scores', 'scores_flags', 'scores_flags_typed']
-        && request.auth != null;
-      allow create: if scores in ['scores', 'scores_flags', 'scores_flags_typed']
+      allow read: if isScoreCollection(scores) && request.auth != null;
+      allow create: if isScoreCollection(scores)
         && request.auth != null
         && isValidScore(request.resource.data);
     }

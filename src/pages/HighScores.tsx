@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, Container, Tab, Tabs, Typography, List, ListItem, ListItemText, Button, CircularProgress } from '@mui/material'
+import { Alert, Container, MenuItem, TextField, Typography, List, ListItem, ListItemText, Button, CircularProgress } from '@mui/material'
 import { getHighScores, HighScore } from '../utilities/highScores'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { gameModes, getGameMode } from '../utilities/gameModes'
@@ -17,7 +17,7 @@ const HighScores: React.FC = () => {
     const latestRequest = useRef(0);
 
     const loadScores = useCallback(async () => {
-        // Ignore answers that arrive after another tab was opened
+        // Ignore answers that arrive after another quiz was chosen
         const request = ++latestRequest.current;
         const isLatest = () => request === latestRequest.current;
         setLoading(true);
@@ -42,14 +42,16 @@ const HighScores: React.FC = () => {
             <Typography variant="h4" gutterBottom textAlign='center'>
                 High Scores
             </Typography>
-            <Tabs
+            <TextField
+                select
+                size="small"
+                label="Quiz"
                 value={mode.id}
-                onChange={(_, id) => setSearchParams({ mode: id }, { replace: true })}
-                variant="fullWidth"
-                sx={{ width: '100%', maxWidth: '500px' }}
+                onChange={(e) => setSearchParams({ mode: e.target.value }, { replace: true })}
+                sx={{ width: '220px', marginTop: '8px' }}
             >
-                {gameModes.map((m) => <Tab key={m.id} value={m.id} label={m.shortName} />)}
-            </Tabs>
+                {gameModes.map((m) => <MenuItem key={m.id} value={m.id}>{m.name}</MenuItem>)}
+            </TextField>
             {getPersonalBest(mode) > 0 && (
                 <Typography sx={{ marginTop: '16px' }}>Your best on this device: {getPersonalBest(mode)}</Typography>
             )}

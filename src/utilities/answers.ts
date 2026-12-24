@@ -39,6 +39,46 @@ export const countryAliases: Record<string, string[]> = {
     'Vietnam': ['Viet Nam']
 }
 
+/** Other names accepted for a typed capital, by the name used in countries.json. */
+export const capitalAliases: Record<string, string[]> = {
+    'Algiers': ['Alger'],
+    'Andorra la Vella': ['Andorra'],
+    'Antananarivo': ['Tananarive'],
+    'Ashgabat': ['Ashkhabad'],
+    'Astana': ['Nur-Sultan'],
+    'Beijing': ['Peking'],
+    'Bern': ['Berne'],
+    'Brussels': ['Bruxelles', 'Brussel'],
+    'Chișinău': ['Kishinev'],
+    'Dhaka': ['Dacca'],
+    'Guatemala City': ['Guatemala'],
+    'Hanoi': ['Ha Noi'],
+    'Kuwait City': ['Kuwait'],
+    'Kyiv': ['Kiev'],
+    'La Paz': ['Sucre'],
+    'Luxembourg': ['Luxembourg City'],
+    'Mexico City': ['Mexico', 'Ciudad de Mexico'],
+    'Monaco': ['Monaco City', 'Monaco-Ville'],
+    'Mogadishu': ['Muqdisho'],
+    'Naypyidaw': ['Nay Pyi Taw', 'Naypyitaw'],
+    'New Delhi': ['Delhi'],
+    'Panama City': ['Panama'],
+    'Pretoria': ['Tshwane', 'Cape Town', 'Bloemfontein'],
+    'Pristina': ['Prishtina'],
+    'Riyadh': ['Riyad'],
+    'San Marino': ['City of San Marino', 'San Marino City'],
+    "Sana'a": ['Sanaa', 'Sana'],
+    'Santiago': ['Santiago de Chile'],
+    'Singapore': ['Singapore City'],
+    'South Tarawa': ['Tarawa'],
+    'Sri Jayawardenepura Kotte': ['Kotte', 'Sri Jayewardenepura Kotte', 'Colombo'],
+    'Tehran': ['Teheran'],
+    'Ulaanbaatar': ['Ulan Bator'],
+    'Vatican City': ['Vatican'],
+    'Washington D.C.': ['Washington'],
+    'Yaoundé': ['Yaunde']
+}
+
 /** Countries whose flags can't be told apart on a small screen: either name is accepted. */
 export const lookalikeFlags: Record<string, string> = {
     'Chad': 'Romania',
@@ -48,7 +88,7 @@ export const lookalikeFlags: Record<string, string> = {
 }
 
 /** Ignores capitals, accents, spaces, punctuation, a leading "the", and "St" vs "Saint". Spelling still matters. */
-export function normalizeCountryName(name: string): string {
+export function normalizeAnswer(name: string): string {
     return name
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -61,10 +101,15 @@ export function normalizeCountryName(name: string): string {
 }
 
 export function isCountryAnswer(country: Country, answer: string): boolean {
-    const names = [country.country_name]
     const lookalike = lookalikeFlags[country.country_name]
-    if (lookalike) names.push(lookalike)
+    return matches(answer, country.country_name, countryAliases)
+        || (lookalike !== undefined && matches(answer, lookalike, countryAliases))
+}
 
-    const accepted = names.flatMap(name => [name, ...(countryAliases[name] ?? [])])
-    return accepted.map(normalizeCountryName).includes(normalizeCountryName(answer))
+export function isCapitalAnswer(country: Country, answer: string): boolean {
+    return matches(answer, country.capital_city, capitalAliases)
+}
+
+function matches(answer: string, name: string, aliases: Record<string, string[]>): boolean {
+    return [name, ...(aliases[name] ?? [])].map(normalizeAnswer).includes(normalizeAnswer(answer))
 }
