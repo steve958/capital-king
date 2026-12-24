@@ -136,7 +136,7 @@ Dobro došli u Capital King!
 | App access | All features available without special access |
 | Target age | 13 and over (matches the privacy policy) |
 | Privacy policy URL | `[WEBSITE URL]/privacy.html` |
-| Contact email | `[CONTACT EMAIL]` |
+| Contact email | `stefanmiljevic958@gmail.com` |
 
 ## Data safety form
 
