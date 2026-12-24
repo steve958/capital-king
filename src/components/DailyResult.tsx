@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button, Typography } from '@mui/material'
+import { Button, Stack, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { strings } from '../i18n/strings'
 import { getAchievements, isUnlocked } from '../utilities/achievements'
@@ -40,12 +40,23 @@ const DailyResult: React.FC<DailyResultProps> = ({ challenge, marks, unlockedBef
     }
 
     return (
-        <ResultCard title={t.dailyResult(score)}>
+        <ResultCard title={t.dailyResult(score)} celebrate={marks.every(Boolean)}>
             <Typography textAlign="center">{formatDay(day)}, {mode.name}</Typography>
-            <Typography textAlign="center" aria-hidden sx={{ letterSpacing: '2px' }}>{squares}</Typography>
+            <Stack direction="row" spacing={0.75} aria-hidden sx={{ justifyContent: 'center' }}>
+                {marks.map((right, index) => (
+                    <div
+                        key={index}
+                        className="pop"
+                        style={{
+                            width: '22px', height: '22px', borderRadius: '7px', background: right ? '#a8e6b0' : '#ff6f61',
+                            animationDelay: `${0.3 + index * 0.07}s`
+                        }}
+                    />
+                ))}
+            </Stack>
             <Typography textAlign="center">{streakText}</Typography>
             <NewAchievements achievements={newAchievements} />
-            <Button variant="contained" onClick={handleShare}>{t.shareResult}</Button>
+            <Button variant="contained" color="secondary" onClick={handleShare}>{t.shareResult}</Button>
             {shareMessage && <Typography textAlign="center" role="status">{shareMessage}</Typography>}
             <MissedCountries mode={mode} countries={questions.filter((_, index) => !marks[index])} />
             <Typography textAlign="center">{t.comeBack}</Typography>

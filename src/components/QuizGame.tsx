@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Button } from '@mui/material'
+import { Button, Stack } from '@mui/material'
 import { GameRules, GameState, useGameLogic } from '../hooks/useGameLogic'
 import { strings } from '../i18n/strings'
 import { playEffect } from '../utilities/effects'
+import { Clock } from '../utilities/clock'
 import CountryCard from './CountryCard'
+import Globe from './Globe'
 import Header from './Header'
 import QuestionTimer from './QuestionTimer'
-import ScoreSnackbar from './ScoreSnackbar'
-import TransitionWrapper from './TransitionWrapper'
 import TypedAnswerCard from './TypedAnswerCard'
 
 interface QuizGameProps {
@@ -26,8 +26,6 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
     const { gameState, submitAnswer, nextQuestion, finish } = useGameLogic(rules)
     const { currentCountry, options, marks, result, givenAnswer, finished, winner } = gameState
 
-    const [snackbarOpen, setSnackbarOpen] = useState(false)
-    const [transitionIn, setTransitionIn] = useState(true)
     const [loadedFlag, setLoadedFlag] = useState('')
     const mistakeTime = useRef(0)
 
@@ -54,11 +52,6 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
     const handleAnswer = (answer: string) => {
         if (result) return // ignore extra taps while the next question loads
         submitAnswer(answer)
-        if (!mode.typed && mode.isCorrect(currentCountry, answer)) {
-            setSnackbarOpen(true)
-            setTransitionIn(false)
-            setTimeout(() => setTransitionIn(true), 1100)
-        }
     }
 
     const handleNext = () => {
@@ -69,58 +62,60 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
     const handleFlagLoad = () => setLoadedFlag(currentCountry.flag)
 
     // When the flag is the question, the clock waits until it can be seen
-    const canStartTimer = mode.flag !== 'question' || loadedFlag === currentCountry.flag
-    const timerOrFinish = timed ? !result && canStartTimer && (
+    const canStart = mode.flag !== 'question' || loadedFlag === currentCountry.flag
+    const clock: Clock = !timed ? 'none' : result ? 'stopped' : canStart ? 'running' : 'waiting'
+    const timer = clock === 'running' && (
         <QuestionTimer
             key={currentCountry.country_name}
             seconds={mode.secondsPerQuestion}
-            compact={mode.typed}
             onTimeUp={() => submitAnswer(undefined)}
         />
-    ) : (
-        <div style={{ textAlign: 'center' }}>
-            <Button onClick={finish}>{strings().finishPractice}</Button>
-        </div>
     )
+    const t = strings()
 
     return (
         <>
             <Header title={title} progress={{ current: marks.length, total: questions.length }} />
-            {mode.typed ? (
-                <>
-                    {/* Always takes up its space, so the card below doesn't jump */}
-                    <div style={{ height: '48px' }}>{timerOrFinish}</div>
+            {!mode.typed && <div className="quiz-globe"><Globe /></div>}
+            <main className={mistakesEndGame ? 'quiz' : 'quiz with-actions'} style={{ paddingTop: '12px', paddingBottom: '16px' }}>
+                {mode.typed ? (
                     <TypedAnswerCard
                         mode={mode}
                         country={currentCountry}
                         result={result}
                         canSkip={!mistakesEndGame}
+                        clock={clock}
+                        timer={timer}
                         onSubmit={handleAnswer}
                         onNext={handleNext}
                         onFlagLoad={handleFlagLoad}
                     />
-                </>
-            ) : (
-                <TransitionWrapper inProp={transitionIn}>
+                ) : (
                     <CountryCard
+                        key={currentCountry.country_name}
                         mode={mode}
                         country={currentCountry}
                         options={options}
                         result={result}
                         givenAnswer={givenAnswer}
+                        clock={clock}
+                        timer={timer}
                         onSelect={handleAnswer}
-                        onNext={handleNext}
                         onFlagLoad={handleFlagLoad}
                     />
-                    {timerOrFinish}
-                </TransitionWrapper>
-            )}
-
-            <ScoreSnackbar
-                open={snackbarOpen}
-                message={strings().scoreMessage(marks.filter(Boolean).length)}
-                onClose={() => setSnackbarOpen(false)}
-            />
+                )}
+                {/* Always takes up its space, so nothing jumps when "Next" appears */}
+                {!mistakesEndGame && (
+                    <Stack direction="row" spacing={1} sx={{ height: '48px', marginTop: '12px', justifyContent: 'center' }}>
+                        {!timed && <Button onClick={finish}>{t.finishPractice}</Button>}
+                        {!mode.typed && result === 'wrong' && (
+                            <Button variant="contained" color="secondary" className="pop" onClick={handleNext} sx={{ flexGrow: 1 }}>
+                                {givenAnswer === undefined ? t.timeUpNext : t.next}
+                            </Button>
+                        )}
+                    </Stack>
+                )}
+            </main>
         </>
     )
 }

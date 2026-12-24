@@ -1,12 +1,13 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert, Container, MenuItem, TextField, Typography, List, ListItem, ListItemText, Button, CircularProgress } from '@mui/material'
+import { Alert, Button, MenuItem, Stack, TextField, Typography, CircularProgress } from '@mui/material'
 import { getLanguage } from '../i18n/language'
 import { strings } from '../i18n/strings'
 import { getHighScores, HighScore } from '../utilities/highScores'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { gameModes, getGameMode } from '../utilities/gameModes'
 import { getPersonalBest } from '../utilities/personalBest'
-import crown from '../assets/crown.png'
+import Crown from '../components/Crown'
+import { loadCountries } from '../utilities/dataLoader'
 
 const HighScores: React.FC = () => {
     const t = strings();
@@ -41,8 +42,8 @@ const HighScores: React.FC = () => {
     }, [loadScores]);
 
     return (
-        <Container style={{ marginTop: '20px', justifyContent: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <Typography variant="h4" gutterBottom textAlign='center'>
+        <main style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <Typography variant="h4" component="h1" gutterBottom textAlign='center'>
                 {t.highScores}
             </Typography>
             <TextField
@@ -71,26 +72,36 @@ const HighScores: React.FC = () => {
             ) : scores.length === 0 ? (
                 <Typography sx={{ margin: '20px 0' }}>{t.noScores}</Typography>
             ) : (
-                <List>
+                <Stack component="ol" spacing={1} sx={{ width: '100%', padding: 0, margin: '20px 0', listStyle: 'none' }}>
                     {scores.map((s, index) => (
-                        <ListItem key={index}>
-                            <ListItemText
-                                primary={t.scoreLine(s.score, s.playerId)}
-                                secondary={t.dateLine(new Date(s.date).toLocaleString(getLanguage() === 'sr' ? t.locale : undefined))}
-                                sx={{ margin: '5px' }}
-                            />
-                            {s.score >= 197 && <img src={crown} className='left-crown' />}
-                            {s.score >= 197 && <img src={crown} className='right-crown' />}
-                        </ListItem>
+                        <Stack
+                            component="li"
+                            key={index}
+                            direction="row"
+                            spacing={2}
+                            className="rise"
+                            style={{ animationDelay: `${index * 0.05}s` }}
+                            sx={{ alignItems: 'center', padding: '10px 20px', borderRadius: '24px', backgroundColor: 'background.paper' }}
+                        >
+                            <Typography color="textSecondary" sx={{ width: '1.2em', fontWeight: 600 }}>{index + 1}</Typography>
+                            <div style={{ flexGrow: 1 }}>
+                                <Typography sx={{ fontWeight: 600, fontSize: '1.15rem', lineHeight: 1.2 }}>{s.playerId}</Typography>
+                                <Typography variant="body2" color="textSecondary">
+                                    {new Date(s.date).toLocaleDateString(getLanguage() === 'sr' ? t.locale : undefined)}
+                                </Typography>
+                            </div>
+                            {(index === 0 || s.score >= loadCountries().length) && <Crown width={34} />}
+                            <Typography data-score sx={{ fontWeight: 700, fontSize: '1.6rem' }}>{s.score}</Typography>
+                        </Stack>
                     ))}
-                </List>
+                </Stack>
             )}
             {!loading && (
-                <Button variant="contained" onClick={() => navigate('/')} sx={{ width: 'fit-content', marginBottom: '15px' }}>
+                <Button variant="contained" onClick={() => navigate('/')} sx={{ width: 'fit-content' }}>
                     {t.backToHome}
                 </Button>
             )}
-        </Container>
+        </main>
     )
 }
 

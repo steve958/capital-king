@@ -8,7 +8,8 @@ export type GameModeId = 'capitals' | 'capitals-typed' | 'flags' | 'flags-typed'
 export interface GameMode {
     id: GameModeId
     name: string
-    /** The text above the flag or the options */
+    /** A line above the question */
+    getLabel?: () => string
     getQuestion: (country: Country) => string
     /** Whether the flag is what the player must recognise, just decoration, or left out because it gives the answer away */
     flag: 'question' | 'shown' | 'hidden'
@@ -26,6 +27,7 @@ export const gameModes: GameMode[] = [
     {
         id: 'capitals',
         get name() { return strings().modes.capitals },
+        getLabel: () => strings().capitalLabel,
         getQuestion: getCountryName,
         flag: 'shown',
         secondsPerQuestion: 5,
@@ -70,7 +72,7 @@ export const gameModes: GameMode[] = [
     {
         id: 'countries',
         get name() { return strings().modes.countries },
-        getQuestion: country => strings().capitalOf(getCapitalName(country)),
+        getQuestion: () => strings().whichCountryCapital,
         flag: 'hidden',
         secondsPerQuestion: 5,
         typed: false,

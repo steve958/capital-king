@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material'
 import { strings } from '../i18n/strings'
+import { Clock, getClockStyle } from '../utilities/clock'
 import { getCountryName } from '../utilities/countryNames'
 import { Country } from '../utilities/dataLoader'
 import { GameMode } from '../utilities/gameModes'
@@ -13,6 +14,9 @@ interface TypedAnswerCardProps {
     result?: 'correct' | 'wrong'
     /** Lets the player skip with an empty answer. Otherwise it's ignored, so an accident can't end the game. */
     canSkip: boolean
+    clock: Clock
+    /** The seconds left */
+    timer: React.ReactNode
     onSubmit: (answer: string) => void
     onNext: () => void
     onFlagLoad: () => void
@@ -20,7 +24,7 @@ interface TypedAnswerCardProps {
 
 /** Stays mounted between questions, so the phone's keyboard stays open. */
 const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
-    mode, country, result, canSkip, onSubmit, onNext, onFlagLoad
+    mode, country, result, canSkip, clock, timer, onSubmit, onNext, onFlagLoad
 }) => {
     const t = strings()
     const [answer, setAnswer] = useState('')
@@ -45,20 +49,29 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
     }
 
     return (
-        <Card style={{ margin: '8px 16px' }}>
+        <Card className={result === 'wrong' ? 'wrong-answer' : result === 'correct' ? 'right-answer' : undefined}>
             <CardContent>
+                {clock !== 'none' && (
+                    <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center', height: '36px', marginBottom: '12px' }}>
+                        <div className="time-bar" style={{ flexGrow: 1 }}>
+                            <div key={country.country_name} style={getClockStyle(clock, mode.secondsPerQuestion)} />
+                        </div>
+                        {timer}
+                    </Stack>
+                )}
                 {/* A flag on its own says what to do; the text field's label does the rest */}
                 {mode.flag !== 'question' && (
-                    <Typography variant="h6" textAlign="center" gutterBottom>
+                    <Typography variant="h6" component="h1" textAlign="center" gutterBottom>
                         {mode.getQuestion(country)}
                     </Typography>
                 )}
-                <FlagImage
-                    key={country.country_name}
-                    flagUrl={country.flag}
-                    alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
-                    onLoad={onFlagLoad}
-                />
+                <div key={country.country_name} className="typed-flag pop">
+                    <FlagImage
+                        flagUrl={country.flag}
+                        alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
+                        onLoad={onFlagLoad}
+                    />
+                </div>
                 <Stack component="form" direction="row" spacing={1} onSubmit={handleSubmit} sx={{ alignItems: 'flex-start' }}>
                     <TextField
                         autoFocus
@@ -84,7 +97,8 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
                     <Button
                         type="submit"
                         variant="contained"
-                        sx={{ height: 40 }}
+                        color="secondary"
+                        sx={{ height: 40, minHeight: 40 }}
                         // Keeps the focus, and so the keyboard, on the text field
                         onMouseDown={(e) => e.preventDefault()}
                     >

@@ -1,36 +1,29 @@
-/* App.css */
-
-/* Use a border-box model for all elements to simplify sizing */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
 
-/* Reset default margin/padding */
+:root {
+  --screen: 100vh;
+}
+
+/* Leaves out the browser's address bar, where supported */
+@supports (height: 100dvh) {
+  :root {
+    --screen: 100dvh;
+  }
+}
+
 html,
 body {
   margin: 0;
-  padding: 0;
-  width: 100%;
   height: 100%;
-  overflow-x: hidden;
-  /* Prevent horizontal scrolling on mobile */
-  font-family: 'Roboto', sans-serif;
-  background-color: #e7e3e3;
-  /* Light gray background as per minimalistic design */
-  color: #EF8E03;
-  /* Text color for readability */
-  background: linear-gradient(90deg, #c2e9fb, #ffffff, #c2e9fb, #a1c4fd);
-  background-size: 400% 400%;
-  /* animation: gradientAnimation 15s ease infinite; */
-  position: relative;
   overflow: hidden;
-  height: 100vh;
-}
-
-h4 {
-  text-shadow: 1px 1px 1px black;
+  background: #0a2b35;
+  color: #eefcf8;
+  color-scheme: dark;
+  font-family: 'Outfit Variable', Roboto, system-ui, sans-serif;
 }
 
 /* The body doesn't scroll, so tall pages scroll here */
@@ -40,83 +33,313 @@ h4 {
   overflow-y: auto;
 }
 
-/* Set a mobile-first base font size */
-html {
-  font-size: 16px;
-  /* Base scaling for mobile */
+/* Every page: fills the screen, and fades in when opened */
+.page {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  animation: page-in .35s ease-out backwards;
 }
 
-/* Ensure images and media are responsive */
-img,
-video {
-  max-width: 100%;
-  height: auto;
-}
-
-/* Container elements, if needed, can ensure full width on mobile */
-.container,
-.main-container {
+.page > main {
   width: 100%;
-  padding: 0 16px;
-  /* Small horizontal padding for readability */
-  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 20px;
 }
 
-/* Buttons and clickable elements spacing */
-button {
-  outline: none;
+/* --- Sky and globe. Only transform and opacity are animated, which phones can do smoothly. --- */
+.stars {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
 }
 
-/* Ensure full height sections if needed */
-.full-height {
-  min-height: 100vh;
+.stars svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  animation: twinkle 5s ease-in-out infinite;
 }
 
-/* Typography adjustments: 
-   MUI components come with their own typography.
-   If custom typography is needed, define classes here. */
-
-/* Utility classes if needed */
-.mt-20 {
-  margin-top: 20px;
+.stars svg:nth-child(2) {
+  animation-duration: 7s;
+  animation-delay: -3s;
 }
 
-.mb-20 {
+.globe {
+  position: relative;
+  width: var(--globe);
+  height: var(--globe);
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #1b8a9b;
+}
+
+.globe-halo {
+  border-radius: 50%;
+  box-shadow: 0 0 0 calc(var(--globe) * .045) #0f4450;
+}
+
+.globe svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: auto;
+  animation: spin-globe 28s linear infinite;
+}
+
+.globe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset calc(var(--globe) * -.2) 0 0 calc(var(--globe) * -.04) rgba(10, 84, 99, .55);
+}
+
+.crown {
+  display: block;
+  overflow: visible;
+}
+
+.float {
+  animation: float 5s ease-in-out infinite;
+}
+
+/* --- Home --- */
+.home {
+  --globe: clamp(110px, calc((var(--screen) - 540px) / 1.3), 260px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.home-sky {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-sky .crown {
+  width: calc(var(--globe) * .46);
+  height: auto;
+  margin-bottom: calc(var(--globe) * -.035);
+  position: relative;
+  z-index: 1;
+}
+
+/* --- Question --- */
+/* Shrinks when the keyboard is open, to keep the text field in view */
+.typed-flag {
+  height: clamp(80px, calc(var(--screen) - 290px), 140px);
   margin-bottom: 20px;
 }
 
-/* Since we rely heavily on MUI for component styling, we keep custom CSS minimal.
-   Additional styles can be added here as necessary for specific layout tweaks. */
-
-
-@keyframes gradientAnimation {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
+.quiz {
+  --rest: 446px;
+  --ring: clamp(150px, calc(var(--screen) - var(--rest)), 264px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
-.left-crown {
-  width: 50px;
-  height: auto;
+.quiz.with-actions {
+  --rest: 506px;
+}
+
+.quiz-globe {
+  --globe: 560px;
+  position: fixed;
+  left: 50%;
+  bottom: -330px;
+  margin-left: -280px;
+  opacity: .4;
+}
+
+/* Still, as spinning at this size is slow on phones and distracts from the question */
+.quiz-globe svg {
+  animation: none;
+}
+
+.ring {
+  position: relative;
+  width: var(--ring);
+  height: var(--ring);
+  margin: 0 auto;
+}
+
+.ring > svg {
   position: absolute;
-  left: -50px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
 }
 
-.right-crown {
-  width: 50px;
-  height: auto;
+.ring circle {
+  fill: none;
+  stroke-width: 9;
+}
+
+.ring-content {
   position: absolute;
-  right: -50px;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  animation: ring-in .5s cubic-bezier(.2, 1.3, .4, 1) backwards;
 }
 
-span {
-  font-weight: 700 !important;
+.time-ring {
+  stroke: #ff6f61;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  animation: drain-ring linear both;
+}
+
+.time-bar {
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #0a2b35;
+}
+
+.time-bar > div {
+  height: 100%;
+  border-radius: 4px;
+  background: #ff6f61;
+  transform-origin: left;
+  animation: drain-bar linear both;
+}
+
+.seconds {
+  display: inline-block;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 18px;
+  background: #ff6f61;
+  color: #2a0905;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 36px;
+  text-align: center;
+}
+
+.seconds.last {
+  animation: beat .5s ease-in-out infinite alternate;
+}
+
+.ring .seconds {
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  margin-left: -22px;
+}
+
+.wave {
+  position: absolute;
+  inset: 0;
+  border: 4px solid #a8e6b0;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: wave 1s ease-out;
+}
+
+/* --- Movements --- */
+.rise {
+  animation: rise .45s cubic-bezier(.2, .9, .3, 1) backwards;
+}
+
+.pop {
+  animation: pop .45s cubic-bezier(.2, 1.4, .4, 1) backwards;
+}
+
+.crown-drop {
+  animation: crown-drop .7s cubic-bezier(.2, 1.2, .4, 1) backwards;
+}
+
+.right-answer {
+  animation: grow .4s ease-out;
+}
+
+.wrong-answer {
+  animation: shake .4s ease-out;
+}
+
+@keyframes page-in {
+  from { opacity: 0; }
+}
+
+@keyframes twinkle {
+  50% { opacity: .3; }
+}
+
+@keyframes spin-globe {
+  to { transform: translateX(-50%); }
+}
+
+@keyframes float {
+  50% { transform: translateY(-9px); }
+}
+
+@keyframes ring-in {
+  from { opacity: 0; transform: scale(.4) rotate(-20deg); }
+}
+
+@keyframes drain-ring {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 100; }
+}
+
+@keyframes drain-bar {
+  to { transform: scaleX(0); }
+}
+
+@keyframes beat {
+  to { transform: scale(1.18); }
+}
+
+@keyframes wave {
+  from { opacity: 1; transform: scale(.95); }
+  to { opacity: 0; transform: scale(1.8); }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: scale(.6); }
+}
+
+@keyframes crown-drop {
+  from { opacity: 0; transform: translateY(-90px) rotate(-20deg); }
+  70% { transform: translateY(5px); }
+}
+
+@keyframes grow {
+  40% { transform: scale(1.05); }
+}
+
+@keyframes shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+/* For people who turned animations off. The seconds still count down as a number. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

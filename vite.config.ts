@@ -9,12 +9,13 @@ export default defineConfig(({ mode }) => ({
       // The Android app ships its assets in the APK; a service worker would serve stale ones after updates.
       disable: mode === 'android',
       registerType: 'autoUpdate',
+      workbox: { globPatterns: ['**/*.{js,css,html,woff2}'] },
       manifest: {
         name: 'CapitalKing',
         short_name: 'CapitalKing',
         description: 'CapitalKing is a mobile-first PWA quiz game that tests your knowledge of the world’s capital cities.',
-        theme_color: '#2196f3',
-        background_color: '#f5f5f5',
+        theme_color: '#0a2b35',
+        background_color: '#0a2b35',
         icons: [
           {
             src: "/icons/icon-128x128.png",

@@ -1,7 +1,8 @@
 import React from 'react'
-import { Card, CardContent, Typography, Button, Stack } from '@mui/material'
+import { Button, Stack, Typography } from '@mui/material'
 import { strings } from '../i18n/strings'
-import { getCountryName } from '../utilities/countryNames'
+import { Clock, getClockStyle } from '../utilities/clock'
+import { getCapitalName, getCountryName } from '../utilities/countryNames'
 import { Country } from '../utilities/dataLoader'
 import { GameMode } from '../utilities/gameModes'
 import FlagImage from './FlagImage'
@@ -14,48 +15,85 @@ interface CountryCardProps {
     result?: 'correct' | 'wrong'
     /** Undefined with a result if the time ran out */
     givenAnswer?: string
+    clock: Clock
+    /** The seconds left */
+    timer: React.ReactNode
     onSelect: (option: string) => void
-    onNext: () => void
     onFlagLoad: () => void
 }
 
-const CountryCard: React.FC<CountryCardProps> = ({ mode, country, options, result, givenAnswer, onSelect, onNext, onFlagLoad }) => {
+/** A question with four options. Give it a key per country, so that each question appears with its animation. */
+const CountryCard: React.FC<CountryCardProps> = ({
+    mode, country, options, result, givenAnswer, clock, timer, onSelect, onFlagLoad
+}) => {
     const t = strings()
 
-    const getColor = (option: string) => {
-        if (result && option === mode.getAnswer(country)) return 'success'
-        if (result && option === givenAnswer) return 'error'
-        return 'primary'
+    const getLook = (option: string) => {
+        if (result && option === mode.getAnswer(country)) return { color: 'success', className: 'right-answer' } as const
+        if (result && option === givenAnswer) return { color: 'error', className: 'wrong-answer' } as const
+        return { color: 'primary', className: 'rise' } as const
     }
 
     return (
-        <Card style={{ margin: '16px' }}>
-            <CardContent>
-                <Typography variant="h5" gutterBottom textAlign='center'>
+        <>
+            <div className="ring">
+                {result === 'correct' && [0, 0.15, 0.3].map((delay) => (
+                    <div key={delay} className="wave" style={{ animationDelay: `${delay}s` }} />
+                ))}
+                <svg viewBox="0 0 264 264" aria-hidden="true">
+                    <circle cx="132" cy="132" r="125" stroke="#12404b" />
+                    {clock !== 'none' && (
+                        <circle className="time-ring" cx="132" cy="132" r="125" pathLength="100" style={getClockStyle(clock, mode.secondsPerQuestion)} />
+                    )}
+                </svg>
+                <div className="ring-content">
+                    {mode.flag === 'hidden' ? (
+                        <Typography
+                            component="p"
+                            data-capital
+                            sx={{ maxWidth: '80%', fontWeight: 700, lineHeight: 1.1, fontSize: 'calc(var(--ring) * .13)' }}
+                        >
+                            {getCapitalName(country)}
+                        </Typography>
+                    ) : (
+                        <div style={{ width: '74%', height: '50%' }}>
+                            <FlagImage
+                                flagUrl={country.flag}
+                                alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
+                                onLoad={onFlagLoad}
+                            />
+                        </div>
+                    )}
+                </div>
+                {timer}
+            </div>
+
+            <div style={{ textAlign: 'center', margin: '16px 0 12px' }}>
+                {mode.getLabel && <Typography color="textSecondary">{mode.getLabel()}</Typography>}
+                <Typography variant="h5" component="h1" sx={{ fontSize: '1.7rem', lineHeight: 1.15 }}>
                     {mode.getQuestion(country)}
                 </Typography>
-                {mode.flag !== 'hidden' && (
-                    <FlagImage
-                        key={country.country_name}
-                        flagUrl={country.flag}
-                        alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
-                        onLoad={onFlagLoad}
-                    />
-                )}
-                <Stack spacing={2}>
-                    {options.map((option) => (
-                        <Button key={option} variant="contained" color={getColor(option)} onClick={() => onSelect(option)}>
+            </div>
+
+            <Stack spacing={1.25} sx={{ marginTop: 'auto' }}>
+                {options.map((option, index) => {
+                    const { color, className } = getLook(option)
+                    return (
+                        <Button
+                            key={option}
+                            variant="contained"
+                            color={color}
+                            className={className}
+                            onClick={() => onSelect(option)}
+                            sx={{ minHeight: '54px', fontSize: '1.15rem', lineHeight: 1.15, opacity: result && color === 'primary' ? 0.5 : 1 }}
+                            style={{ animationDelay: className === 'rise' ? `${0.1 + index * 0.05}s` : undefined }}
+                        >
                             {option}
                         </Button>
-                    ))}
-                    {result === 'wrong' && (
-                        <Button variant="outlined" onClick={onNext}>
-                            {givenAnswer === undefined ? t.timeUpNext : t.next}
-                        </Button>
-                    )}
-                </Stack>
-            </CardContent>
-        </Card>
+                    )
+                })}
+            </Stack>
+        </>
     )
 }
 

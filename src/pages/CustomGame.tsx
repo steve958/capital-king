@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Button, Card, CardContent, Container, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material'
+import { Button, Card, CardContent, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { strings } from '../i18n/strings'
 import { continents, loadCountries } from '../utilities/dataLoader'
@@ -22,11 +22,11 @@ const CustomGame: React.FC = () => {
     const countries = loadCountries()
 
     return (
-        <Container sx={{ paddingY: '24px' }}>
-            <Card sx={{ maxWidth: '400px', marginX: 'auto' }}>
+        <main>
+            <Card>
                 <CardContent>
                     <Stack spacing={3}>
-                        <Typography variant="h5" textAlign="center">{t.customGame}</Typography>
+                        <Typography variant="h5" component="h1" textAlign="center">{t.customGame}</Typography>
                         <TextField select label={t.quiz} value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
                             {gameModes.map((m) => <MenuItem key={m.id} value={m.id}>{m.name}</MenuItem>)}
                         </TextField>
@@ -47,7 +47,7 @@ const CustomGame: React.FC = () => {
                         </TextField>
                         <div>
                             <FormControlLabel
-                                control={<Switch checked={practice} onChange={(e) => setPractice(e.target.checked)} />}
+                                control={<Switch color="success" checked={practice} onChange={(e) => setPractice(e.target.checked)} />}
                                 label={t.practice}
                             />
                             <Typography variant="body2" color="textSecondary">
@@ -57,12 +57,12 @@ const CustomGame: React.FC = () => {
                                 {(practice || continent) && ` ${t.notSaved}`}
                             </Typography>
                         </div>
-                        <Button variant="contained" onClick={handleStart}>{t.start}</Button>
+                        <Button variant="contained" color="secondary" onClick={handleStart}>{t.start}</Button>
                         <Button onClick={() => navigate('/')}>{t.backToHome}</Button>
                     </Stack>
                 </CardContent>
             </Card>
-        </Container>
+        </main>
     )
 }
 

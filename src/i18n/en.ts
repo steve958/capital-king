@@ -10,9 +10,16 @@ export const en = {
         countries: 'Capital to Country'
     },
     whichCountry: 'Which country is this?',
-    capitalOf: (capital: string) => `${capital} is the capital of...`,
+    capitalLabel: 'What is the capital of',
+    whichCountryCapital: 'Which country has this capital?',
 
     // Home
+    capitalsTile: 'Capitals',
+    flagsTile: 'Flags',
+    choose: 'Choose',
+    type: 'Type',
+    dailyInfo: '10 questions, one try',
+    dailyDone: 'Done for today',
     dailyChallenge: 'Daily Challenge',
     practiceAndCustom: 'Practice & Custom',
     highScoresButton: 'High Scores',
@@ -45,7 +52,6 @@ export const en = {
     practiceTitle: (mode: string) => `Practice: ${mode}`,
     dailyTitle: (mode: string) => `Daily: ${mode}`,
     finishPractice: 'Finish practice',
-    scoreMessage: (score: number) => `Score: ${score}`,
     next: 'Next',
     timeUpNext: "Time's up! Next",
     skip: 'Skip',
@@ -87,8 +93,6 @@ export const en = {
     yourBest: (score: number) => `Your best on this device: ${score}`,
     scoresFailed: "Couldn't load high scores. Check your connection.",
     noScores: 'No scores yet. Be the first!',
-    scoreLine: (score: number, playerId: string) => `Score: ${score} - Player: ${playerId}`,
-    dateLine: (date: string) => `Date: ${date}`,
 
     // Daily challenge
     dailyResult: (score: string) => `Daily Challenge: ${score}`,

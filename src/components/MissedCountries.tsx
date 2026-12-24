@@ -11,7 +11,7 @@ interface MissedCountriesProps {
 }
 
 const MissedCountries: React.FC<MissedCountriesProps> = ({ mode, countries }) => countries.length > 0 && (
-    <div>
+    <div style={{ textAlign: 'left' }}>
         <Typography sx={{ fontWeight: 700 }}>{strings().toRemember}</Typography>
         {countries.map((c) => (
             <Stack key={c.country_name} direction="row" spacing={1} sx={{ alignItems: 'center', marginTop: '8px' }}>

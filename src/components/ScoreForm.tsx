@@ -33,7 +33,7 @@ const ScoreForm: React.FC<ScoreFormProps> = ({ mode, score }) => {
     }
 
     if (status === 'top8') {
-        return <Typography textAlign="center">🎉 {t.inTop8}</Typography>
+        return <Typography textAlign="center" className="pop">🎉 {t.inTop8}</Typography>
     }
     if (status === 'notTop8') {
         return <Typography textAlign="center">😕 {t.notInTop8}</Typography>

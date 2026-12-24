@@ -1,8 +1,9 @@
 import React, { useEffect, useSyncExternalStore } from "react";
 import "./App.css";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
 import { getLanguage, onLanguageChange } from "./i18n/language";
 import { ensureSignedIn } from "./utilities/auth";
+import Stars from "./components/Stars";
 import Home from "./pages/Home";
 import Achievements from "./pages/Achievements";
 import CustomGame from "./pages/CustomGame";
@@ -13,8 +14,13 @@ import { useAndroidBackButton } from "./hooks/useAndroidBackButton";
 
 const AppRoutes: React.FC = () => {
   useAndroidBackButton();
+  const { pathname } = useLocation();
 
   return (
+    <>
+    <Stars />
+    {/* The key fades every page in */}
+    <div className="page" key={pathname}>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/game/:mode?" element={<Game />} />
@@ -23,6 +29,8 @@ const AppRoutes: React.FC = () => {
       <Route path="/custom" element={<CustomGame />} />
       <Route path="/high-scores" element={<HighScores />} />
     </Routes>
+    </div>
+    </>
   );
 };
 

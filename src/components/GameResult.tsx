@@ -44,17 +44,19 @@ const GameResult: React.FC<GameResultProps> = ({ mode, state, practice, continen
         : winner ? t.winner(score) : t.gameOver(score)
 
     return (
-        <ResultCard title={title}>
+        <ResultCard title={title} celebrate={winner || (ranked && score > previousBest)}>
             {ranked && (
                 <Typography textAlign="center">
-                    {score > previousBest ? `👑 ${t.newPersonalBest}` : t.personalBest(previousBest)}
+                    {score > previousBest ? t.newPersonalBest : t.personalBest(previousBest)}
                 </Typography>
             )}
             <NewAchievements achievements={newAchievements} />
 
             {!practice && !winner && currentCountry && (
                 <div>
-                    <FlagImage flagUrl={currentCountry.flag} alt={t.flagOf(getCountryName(currentCountry))} />
+                    <div style={{ height: '120px', marginBottom: '12px' }}>
+                        <FlagImage flagUrl={currentCountry.flag} alt={t.flagOf(getCountryName(currentCountry))} />
+                    </div>
                     <Typography textAlign="center">
                         {givenAnswer === undefined ? t.timeUp : t.youAnswered(givenAnswer)}
                     </Typography>
@@ -75,7 +77,7 @@ const GameResult: React.FC<GameResultProps> = ({ mode, state, practice, continen
                 </>
             )}
 
-            <Button variant="contained" color="secondary" sx={{ color: 'white' }} onClick={onPlayAgain}>
+            <Button variant="contained" color="secondary" onClick={onPlayAgain}>
                 {t.playAgain}
             </Button>
 

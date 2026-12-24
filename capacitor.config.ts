@@ -5,10 +5,10 @@ const config: CapacitorConfig = {
   appId: 'com.capitalking.app',
   appName: 'Capital King',
   webDir: 'dist',
-  backgroundColor: '#c2e9fb',
+  backgroundColor: '#0a2b35',
   plugins: {
-    // Dark status/navigation bar icons, since the app background is always light.
-    SystemBars: { style: 'LIGHT' }
+    // Light status/navigation bar icons, since the app background is always dark.
+    SystemBars: { style: 'DARK' }
   }
 }
 

@@ -85,4 +85,4 @@ All files are in `docs/play-store/`.
 | --- | --- | --- |
 | App icon | `icon-512.png` | 512 × 512 PNG, up to 1 MB |
 | Feature graphic | `feature-graphic-1024x500.png` | 1024 × 500 JPEG or PNG without transparency |
-| Phone screenshots | `screenshot-1` to `screenshot-5`, in that order | 2 to 8, PNG or JPEG |
+| Phone screenshots | `screenshot-1` to `screenshot-6`, in that order | 2 to 8, PNG or JPEG |

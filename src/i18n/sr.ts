@@ -13,9 +13,16 @@ export const sr: Strings = {
         countries: 'Pronađi državu'
     },
     whichCountry: 'Koja je ovo država?',
-    capitalOf: (capital) => `${capital} je glavni grad koje države?`,
+    capitalLabel: 'Glavni grad države',
+    whichCountryCapital: 'Koja država ima ovaj glavni grad?',
 
     // Home
+    capitalsTile: 'Gradovi',
+    flagsTile: 'Zastave',
+    choose: 'Izbor',
+    type: 'Unos',
+    dailyInfo: '10 pitanja, jedan pokušaj',
+    dailyDone: 'Urađeno za danas',
     dailyChallenge: 'Dnevni izazov',
     practiceAndCustom: 'Vežba i igra po izboru',
     highScoresButton: 'Rezultati',
@@ -48,7 +55,6 @@ export const sr: Strings = {
     practiceTitle: (mode) => `Vežba: ${mode}`,
     dailyTitle: (mode) => `Dnevni: ${mode}`,
     finishPractice: 'Završi vežbu',
-    scoreMessage: (score) => `Rezultat: ${score}`,
     next: 'Dalje',
     timeUpNext: 'Vreme je isteklo! Dalje',
     skip: 'Preskoči',
@@ -90,8 +96,6 @@ export const sr: Strings = {
     yourBest: (score) => `Tvoj rekord na ovom uređaju: ${score}`,
     scoresFailed: 'Učitavanje rezultata nije uspelo. Proveri internet vezu.',
     noScores: 'Još nema rezultata. Neka tvoj bude prvi!',
-    scoreLine: (score, playerId) => `Rezultat: ${score} - Igrač: ${playerId}`,
-    dateLine: (date) => `Datum: ${date}`,
 
     // Daily challenge
     dailyResult: (score) => `Dnevni izazov: ${score}`,
