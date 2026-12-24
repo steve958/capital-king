@@ -34,13 +34,13 @@ const Game: React.FC = () => {
         winner,
         totalCountries,
         usedCountries,
+        answered,
         selectCapital,
         timeUp,
     } = useGameLogic(countries);
 
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [transitionIn, setTransitionIn] = useState(true);
-    const [questionAnswered, setQuestionAnswered] = useState(false);
     const [countdownKey, setCountdownKey] = useState(0);
 
     const [playerId, setPlayerId] = useState('');
@@ -57,10 +57,9 @@ const Game: React.FC = () => {
         setTimeout(() => setLoaded(true), 100);
     }, []);
 
-    // Reset questionAnswered and start countdown on new country
+    // Start countdown on new country
     useEffect(() => {
         if (currentCountry && !finished) {
-            setQuestionAnswered(false);
             setCountdownKey((prevKey) => prevKey + 1);
         }
     }, [currentCountry, finished]);
@@ -68,7 +67,7 @@ const Game: React.FC = () => {
     const handleCloseSnackbar = () => setSnackbarOpen(false);
 
     const handleSelect = (capital: string) => {
-        setQuestionAnswered(true);
+        if (answered) return; // ignore extra taps while the next question loads
         selectCapital(capital);
         setSnackbarOpen(true);
         setTransitionIn(false);
@@ -221,7 +220,7 @@ const Game: React.FC = () => {
                     onSelect={handleSelect}
                     flagUrl={currentCountry.flag}
                 />
-                {!questionAnswered && (
+                {!answered && (
                     <Countdown
                         key={countdownKey}
                         date={Date.now() + 5000} // 5 seconds

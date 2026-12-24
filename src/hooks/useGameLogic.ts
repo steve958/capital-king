@@ -1,110 +1,101 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
-import { useState, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Country } from '../utilities/dataLoader'
 import { shuffleArray } from '../utilities/shuffleArray'
+
+const NEXT_QUESTION_DELAY_MS = 1000
 
 interface GameState {
     currentCountry?: Country
     options: string[]
     score: number
     usedCountries: Set<string>
+    /** The current question was answered correctly and the next one is on its way */
+    answered: boolean
     finished: boolean
     winner: boolean
 }
 
-export function useGameLogic(countries: Country[]) {
-    const [gameState, setGameState] = useState<GameState>({
-        currentCountry: undefined,
-        options: [],
-        score: 0,
-        usedCountries: new Set(),
-        finished: false,
-        winner: false
-    })
+const initialState: GameState = {
+    currentCountry: undefined,
+    options: [],
+    score: 0,
+    usedCountries: new Set(),
+    answered: false,
+    finished: false,
+    winner: false
+}
 
+/** The correct capital and three wrong ones, from the same continent where possible, in random order. */
+function createOptions(country: Country, countries: Country[]): string[] {
+    const others = shuffleArray(countries.filter(c => c.country_name !== country.country_name))
+    const distractors = [
+        ...others.filter(c => c.continent === country.continent),
+        ...others.filter(c => c.continent !== country.continent)
+    ].slice(0, 3)
+
+    return shuffleArray([country, ...distractors].map(c => c.capital_city))
+}
+
+function withNextQuestion(state: GameState, countries: Country[]): GameState {
+    const available = countries.filter(c => !state.usedCountries.has(c.country_name))
+    if (available.length === 0) {
+        // All guessed correctly
+        return { ...state, finished: true, winner: true }
+    }
+
+    const country = available[Math.floor(Math.random() * available.length)]
+    return {
+        ...state,
+        currentCountry: country,
+        options: createOptions(country, countries),
+        answered: false
+    }
+}
+
+function withAnswer(state: GameState, capital: string): GameState {
+    // Extra taps on a question that is already answered must not count
+    if (!state.currentCountry || state.answered || state.finished) return state
+
+    if (capital !== state.currentCountry.capital_city) {
+        return { ...state, finished: true }
+    }
+    return {
+        ...state,
+        score: state.score + 1,
+        usedCountries: new Set(state.usedCountries).add(state.currentCountry.country_name),
+        answered: true
+    }
+}
+
+export function useGameLogic(countries: Country[]) {
+    const [gameState, setGameState] = useState<GameState>(initialState)
+    const { answered } = gameState
+    const started = useRef(false)
+
+    // Every update below works from the latest state, never from an earlier render's copy.
     useEffect(() => {
-        if (countries.length > 0 && !gameState.currentCountry && !gameState.finished) {
-            nextQuestion()
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        if (started.current || countries.length === 0) return
+        started.current = true
+        setGameState(prev => withNextQuestion(prev, countries))
     }, [countries])
 
-    function nextQuestion() {
-        const availableCountries = countries.filter(
-            c => !gameState.usedCountries.has(c.country_name)
-        );
+    useEffect(() => {
+        if (!answered) return
+        const timer = setTimeout(
+            () => setGameState(prev => withNextQuestion(prev, countries)),
+            NEXT_QUESTION_DELAY_MS
+        )
+        return () => clearTimeout(timer)
+    }, [answered, countries])
 
-        if (availableCountries.length === 0) {
-            // All guessed correctly
-            setGameState(prev => ({ ...prev, finished: true, winner: true }));
-            return;
-        }
+    const selectCapital = useCallback((capital: string) => {
+        setGameState(prev => withAnswer(prev, capital))
+    }, [])
 
-        const randomCountry = availableCountries[Math.floor(Math.random() * availableCountries.length)];
-
-        // Attempt to get three distractors from the same continent
-        const sameContinent = countries.filter(
-            (c: any) => c.continent === randomCountry.continent && c.country_name !== randomCountry.country_name
-        );
-
-        let distractors: string[];
-        if (sameContinent.length >= 3) {
-            // We have enough from the same continent
-            distractors = shuffleArray(sameContinent)
-                .slice(0, 3)
-                .map(c => c.capital_city);
-        } else {
-            // Not enough from the same continent
-            // Use all from the same continent, then fill the rest from anywhere
-            const needed = 3;
-            const fromContinent = sameContinent.map(c => c.capital_city);
-            const shortage = needed - fromContinent.length;
-
-            // Pick random capitals from other countries, excluding the current one and those already chosen
-            const others = countries.filter(c =>
-                c.country_name !== randomCountry.country_name &&
-                !fromContinent.includes(c.capital_city) // exclude already chosen distractors
-            );
-
-            const fallbackDistractors = shuffleArray(others)
-                .slice(0, shortage)
-                .map(c => c.capital_city);
-
-            distractors = [...fromContinent, ...fallbackDistractors];
-        }
-
-        const options = shuffleArray([randomCountry.capital_city, ...distractors]);
-
-        setGameState(prev => ({
-            ...prev,
-            currentCountry: randomCountry,
-            options
-        }));
-    }
-
-    function selectCapital(capital: string) {
-        if (!gameState.currentCountry) return
-        if (capital === gameState.currentCountry.capital_city) {
-            // Correct
-            const newUsed = new Set(gameState.usedCountries)
-            newUsed.add(gameState.currentCountry.country_name)
-            setGameState(prev => ({
-                ...prev,
-                score: prev.score + 1,
-                usedCountries: newUsed
-            }))
-            setTimeout(() => nextQuestion(), 1000)
-        } else {
-            // Incorrect - Game Over
-            setGameState(prev => ({ ...prev, finished: true }))
-        }
-    }
-
-    function timeUp() {
-        // Time is up and the user did not answer
-        // End the game with no winner (if not already finished)
-        setGameState(prev => ({ ...prev, finished: true, winner: false }))
-    }
+    /** Ends the game because the player did not answer in time. */
+    const timeUp = useCallback(() => {
+        setGameState(prev => prev.answered || prev.finished ? prev : { ...prev, finished: true })
+    }, [])
 
     return {
         ...gameState,
