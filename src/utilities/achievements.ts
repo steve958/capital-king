@@ -1,3 +1,4 @@
+import { strings } from '../i18n/strings'
 import { getDailyRecord } from './daily'
 import { continents, loadCountries } from './dataLoader'
 import { gameModes } from './gameModes'
@@ -31,21 +32,26 @@ export function getAchievements(): Achievement[] {
     const wonContinents = getWonContinents().length
     const daily = getDailyRecord()
 
-    return [
-        { id: 'score10', icon: '🧭', title: 'Explorer', description: 'Score 10 in any quiz', progress: best, target: 10 },
-        { id: 'score25', icon: '🗺️', title: 'Navigator', description: 'Score 25 in any quiz', progress: best, target: 25 },
-        { id: 'score50', icon: '🌍', title: 'Globetrotter', description: 'Score 50 in any quiz', progress: best, target: 50 },
-        { id: 'score100', icon: '🏰', title: 'Royal Advisor', description: 'Score 100 in any quiz', progress: best, target: 100 },
-        { id: 'perfect', icon: '👑', title: 'Capital King', description: 'Get every country right in any quiz', progress: best, target: loadCountries().length },
-        { id: 'typed25', icon: '⌨️', title: 'Royal Scribe', description: 'Score 25 in a typed quiz', progress: bestTyped, target: 25 },
-        { id: 'allModes', icon: '🎯', title: 'All-Rounder', description: 'Score 10 in every quiz', progress: modesWithTen, target: gameModes.length },
-        { id: 'continent', icon: '🚩', title: 'Conqueror', description: 'Finish a continent without practice', progress: wonContinents, target: 1 },
-        { id: 'allContinents', icon: '🌐', title: 'Emperor', description: 'Finish every continent without practice', progress: wonContinents, target: continents.length },
-        { id: 'dailyPerfect', icon: '⭐', title: 'Perfect Day', description: 'Get every daily question right', progress: daily.perfectDays, target: 1 },
-        { id: 'streak3', icon: '🔥', title: 'Warming Up', description: 'Complete the daily challenge 3 days in a row', progress: daily.bestStreak, target: 3 },
-        { id: 'streak7', icon: '📅', title: 'Loyal Subject', description: 'Complete the daily challenge 7 days in a row', progress: daily.bestStreak, target: 7 },
-        { id: 'streak30', icon: '🏆', title: 'Royal Guard', description: 'Complete the daily challenge 30 days in a row', progress: daily.bestStreak, target: 30 }
-    ]
+    const results = [
+        { id: 'score10', icon: '🧭', progress: best, target: 10 },
+        { id: 'score25', icon: '🗺️', progress: best, target: 25 },
+        { id: 'score50', icon: '🌍', progress: best, target: 50 },
+        { id: 'score100', icon: '🏰', progress: best, target: 100 },
+        { id: 'perfect', icon: '👑', progress: best, target: loadCountries().length },
+        { id: 'typed25', icon: '⌨️', progress: bestTyped, target: 25 },
+        { id: 'allModes', icon: '🎯', progress: modesWithTen, target: gameModes.length },
+        { id: 'continent', icon: '🚩', progress: wonContinents, target: 1 },
+        { id: 'allContinents', icon: '🌐', progress: wonContinents, target: continents.length },
+        { id: 'dailyPerfect', icon: '⭐', progress: daily.perfectDays, target: 1 },
+        { id: 'streak3', icon: '🔥', progress: daily.bestStreak, target: 3 },
+        { id: 'streak7', icon: '📅', progress: daily.bestStreak, target: 7 },
+        { id: 'streak30', icon: '🏆', progress: daily.bestStreak, target: 30 }
+    ] as const
+
+    return results.map(result => {
+        const [title, description] = strings().achievementList[result.id]
+        return { ...result, title, description }
+    })
 }
 
 export function getUnlockedIds(): string[] {

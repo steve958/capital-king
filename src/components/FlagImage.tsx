@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Button, Stack, Typography } from '@mui/material'
+import { strings } from '../i18n/strings'
 
 interface FlagImageProps {
     flagUrl: string
@@ -31,9 +32,9 @@ const FlagImage: React.FC<FlagImageProps> = ({ flagUrl, alt, onLoad }) => {
                 }}
             >
                 <Typography variant="body1" color="textSecondary">
-                    🏳️ Flag not available
+                    🏳️ {strings().flagNotAvailable}
                 </Typography>
-                <Button onClick={() => setFailed(false)}>Retry</Button>
+                <Button onClick={() => setFailed(false)}>{strings().retry}</Button>
             </Stack>
         )
     }

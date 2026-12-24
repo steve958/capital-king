@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { IconButton } from '@mui/material'
 import VolumeOffIcon from '@mui/icons-material/VolumeOff'
 import VolumeUpIcon from '@mui/icons-material/VolumeUp'
+import { strings } from '../i18n/strings'
 import { areEffectsOn, playEffect, setEffectsOn } from '../utilities/effects'
 
 const EffectsToggle: React.FC = () => {
@@ -14,7 +15,7 @@ const EffectsToggle: React.FC = () => {
     }
 
     return (
-        <IconButton color="inherit" onClick={handleClick} aria-label="Sound and vibration" aria-pressed={on}>
+        <IconButton color="inherit" onClick={handleClick} aria-label={strings().soundAndVibration} aria-pressed={on}>
             {on ? <VolumeUpIcon /> : <VolumeOffIcon />}
         </IconButton>
     )

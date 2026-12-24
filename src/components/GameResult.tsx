@@ -3,7 +3,9 @@ import { Button, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
 import { GameState } from '../hooks/useGameLogic'
 import { useNewAchievements } from '../hooks/useNewAchievements'
+import { strings } from '../i18n/strings'
 import { saveWonContinent } from '../utilities/achievements'
+import { getCapitalName, getCountryName } from '../utilities/countryNames'
 import { Country } from '../utilities/dataLoader'
 import { GameMode } from '../utilities/gameModes'
 import { getPersonalBest, savePersonalBest } from '../utilities/personalBest'
@@ -24,6 +26,7 @@ interface GameResultProps {
 }
 
 const GameResult: React.FC<GameResultProps> = ({ mode, state, practice, continent, onPlayAgain, onRepeat }) => {
+    const t = strings()
     const { marks, winner, currentCountry, givenAnswer, missed } = state
     const score = marks.filter(Boolean).length
     // Only full games count for the personal best and the online top 8
@@ -37,28 +40,28 @@ const GameResult: React.FC<GameResultProps> = ({ mode, state, practice, continen
     })
 
     const title = practice
-        ? `Practice: ${score} of ${marks.length} correct`
-        : winner ? `Winner! Perfect Score: ${score}` : `Game Over! Your Score: ${score}`
+        ? t.practiceResult(score, marks.length)
+        : winner ? t.winner(score) : t.gameOver(score)
 
     return (
         <ResultCard title={title}>
             {ranked && (
                 <Typography textAlign="center">
-                    {score > previousBest ? '👑 New personal best!' : `Personal best: ${previousBest}`}
+                    {score > previousBest ? `👑 ${t.newPersonalBest}` : t.personalBest(previousBest)}
                 </Typography>
             )}
             <NewAchievements achievements={newAchievements} />
 
             {!practice && !winner && currentCountry && (
                 <div>
-                    <FlagImage flagUrl={currentCountry.flag} alt={`Flag of ${currentCountry.country_name}`} />
+                    <FlagImage flagUrl={currentCountry.flag} alt={t.flagOf(getCountryName(currentCountry))} />
                     <Typography textAlign="center">
-                        {givenAnswer === undefined ? "Time's up!" : `You answered: ${givenAnswer}`}
+                        {givenAnswer === undefined ? t.timeUp : t.youAnswered(givenAnswer)}
                     </Typography>
                     <Typography textAlign="center" sx={{ fontWeight: 700 }}>
                         {mode.flag === 'question'
-                            ? `This is the flag of ${currentCountry.country_name}`
-                            : `${currentCountry.country_name}: ${currentCountry.capital_city}`}
+                            ? t.thisIsFlagOf(getCountryName(currentCountry))
+                            : `${getCountryName(currentCountry)}: ${getCapitalName(currentCountry)}`}
                     </Typography>
                 </div>
             )}
@@ -67,18 +70,18 @@ const GameResult: React.FC<GameResultProps> = ({ mode, state, practice, continen
                 <>
                     <MissedCountries mode={mode} countries={missed} />
                     <Button variant="contained" onClick={() => onRepeat(missed)}>
-                        Repeat missed ({missed.length})
+                        {t.repeatMissed(missed.length)}
                     </Button>
                 </>
             )}
 
             <Button variant="contained" color="secondary" sx={{ color: 'white' }} onClick={onPlayAgain}>
-                Play Again
+                {t.playAgain}
             </Button>
 
             {ranked && <ScoreForm mode={mode} score={score} />}
 
-            <Button onClick={() => navigate('/')}>Back to Home</Button>
+            <Button onClick={() => navigate('/')}>{t.backToHome}</Button>
         </ResultCard>
     )
 }

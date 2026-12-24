@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { Alert, Button, Stack, TextField, Typography } from '@mui/material'
+import { strings } from '../i18n/strings'
 import { GameMode } from '../utilities/gameModes'
 import { attemptUpdateHighScores, createScoreId } from '../utilities/highScores'
 
@@ -10,6 +11,7 @@ interface ScoreFormProps {
 
 /** Submits a finished game's score to the online top 8. */
 const ScoreForm: React.FC<ScoreFormProps> = ({ mode, score }) => {
+    const t = strings()
     const [scoreId] = useState(createScoreId)
     const [playerId, setPlayerId] = useState('')
     const [idError, setIdError] = useState(false)
@@ -31,17 +33,17 @@ const ScoreForm: React.FC<ScoreFormProps> = ({ mode, score }) => {
     }
 
     if (status === 'top8') {
-        return <Typography textAlign="center">🎉 Congratulations! Your score is among the top 8!</Typography>
+        return <Typography textAlign="center">🎉 {t.inTop8}</Typography>
     }
     if (status === 'notTop8') {
-        return <Typography textAlign="center">😕 Sorry, your score did not make it to the top 8.</Typography>
+        return <Typography textAlign="center">😕 {t.notInTop8}</Typography>
     }
 
     const submitting = status === 'submitting'
     return (
         <Stack spacing={2}>
             <Typography variant="body1">
-                For the online top 8, enter a 5-character player ID:
+                {t.enterPlayerId}
             </Typography>
             <TextField
                 variant="outlined"
@@ -53,16 +55,16 @@ const ScoreForm: React.FC<ScoreFormProps> = ({ mode, score }) => {
                 }}
                 disabled={submitting}
                 error={idError}
-                helperText={idError ? 'Player ID must be exactly 5 characters' : "Everyone can see this, so don't use your real name."}
-                inputProps={{ maxLength: 5, 'aria-label': 'Player ID', style: { textTransform: 'uppercase' } }}
+                helperText={idError ? t.playerIdLength : t.playerIdPublic}
+                inputProps={{ maxLength: 5, 'aria-label': t.playerId, style: { textTransform: 'uppercase' } }}
             />
             {status === 'failed' && (
                 <Alert severity="error">
-                    Couldn't submit your score. Check your connection and try again.
+                    {t.submitFailed}
                 </Alert>
             )}
             <Button variant="contained" onClick={handleSubmit} disabled={submitting}>
-                {submitting ? 'Submitting...' : status === 'failed' ? 'Retry' : 'Submit'}
+                {submitting ? t.submitting : status === 'failed' ? t.retry : t.submit}
             </Button>
         </Stack>
     )

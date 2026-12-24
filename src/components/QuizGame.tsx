@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { Button } from '@mui/material'
 import { GameRules, GameState, useGameLogic } from '../hooks/useGameLogic'
+import { strings } from '../i18n/strings'
 import { playEffect } from '../utilities/effects'
 import CountryCard from './CountryCard'
 import Header from './Header'
@@ -78,7 +79,7 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
         />
     ) : (
         <div style={{ textAlign: 'center' }}>
-            <Button onClick={finish}>Finish practice</Button>
+            <Button onClick={finish}>{strings().finishPractice}</Button>
         </div>
     )
 
@@ -117,7 +118,7 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
 
             <ScoreSnackbar
                 open={snackbarOpen}
-                message={`Score: ${marks.filter(Boolean).length}`}
+                message={strings().scoreMessage(marks.filter(Boolean).length)}
                 onClose={() => setSnackbarOpen(false)}
             />
         </>

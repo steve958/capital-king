@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 import DailyResult from '../components/DailyResult'
 import QuizGame from '../components/QuizGame'
+import { strings } from '../i18n/strings'
 import { getUnlockedIds } from '../utilities/achievements'
 import { DAILY_QUESTIONS, getDailyChallenge, getDailyRecord, getMarks, getToday, saveDailyMarks } from '../utilities/daily'
 
@@ -17,7 +18,7 @@ const DailyChallenge: React.FC = () => {
 
     return (
         <QuizGame
-            title={`Daily: ${challenge.mode.name}`}
+            title={strings().dailyTitle(challenge.mode.name)}
             rules={{
                 mode: challenge.mode,
                 questions: challenge.questions,

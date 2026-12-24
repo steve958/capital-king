@@ -1,3 +1,4 @@
+import { strings } from '../i18n/strings'
 import { createOptions } from './createOptions'
 import { Country, loadCountries } from './dataLoader'
 import { GameMode, gameModes } from './gameModes'
@@ -32,7 +33,7 @@ export function getToday(now = new Date()): number {
 }
 
 export function formatDay(day: number): string {
-    return new Date(day * 86400000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    return new Date(day * 86400000).toLocaleDateString(strings().locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
 }
 
 /** Random numbers that are the same for everyone with the same seed (mulberry32). */

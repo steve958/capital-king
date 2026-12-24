@@ -5,6 +5,8 @@ import { Capacitor } from "@capacitor/core";
 import { App as NativeApp } from "@capacitor/app";
 import EffectsToggle from "../components/EffectsToggle";
 import { DAILY_QUESTIONS, getDailyRecord, getMarks, getStreak, getToday } from "../utilities/daily";
+import { getLanguage, setLanguage } from "../i18n/language";
+import { strings } from "../i18n/strings";
 import { gameModes } from "../utilities/gameModes";
 import crown from '../assets/crown.png'
 
@@ -22,6 +24,7 @@ const HomeButton: React.FC<ButtonProps & { wide?: boolean }> = ({ wide, ...props
 );
 
 const Home: React.FC = () => {
+    const t = strings();
     const navigate = useNavigate();
     const [closeAttempted, setCloseAttempted] = useState(false);
 
@@ -56,7 +59,7 @@ const Home: React.FC = () => {
                 <img src={crown} alt="" style={{ maxHeight: '22vh', objectFit: 'contain' }} />
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', width: '320px', maxWidth: '100%' }}>
                     <HomeButton wide color="success" onClick={() => navigate("/daily")}>
-                        Daily Challenge{dailyDone ? ' ✓' : ''}{streak > 0 ? ` 🔥 ${streak}` : ''}
+                        {t.dailyChallenge}{dailyDone ? ' ✓' : ''}{streak > 0 ? ` 🔥 ${streak}` : ''}
                     </HomeButton>
                     {gameModes.map((mode, index) => (
                         <HomeButton
@@ -68,22 +71,23 @@ const Home: React.FC = () => {
                         </HomeButton>
                     ))}
                     <HomeButton wide color="secondary" onClick={() => navigate("/custom")}>
-                        Practice & Custom
+                        {t.practiceAndCustom}
                     </HomeButton>
                     <HomeButton color="secondary" onClick={() => navigate("/high-scores")}>
-                        High Scores
+                        {t.highScoresButton}
                     </HomeButton>
                     <HomeButton color="secondary" onClick={() => navigate("/achievements")}>
-                        Achievements
+                        {t.achievements}
                     </HomeButton>
                 </div>
                 <Stack direction="row" spacing={2}>
                     <EffectsToggle />
-                    <Button onClick={handleCloseGame}>Close Game</Button>
+                    <Button onClick={() => setLanguage(getLanguage() === 'sr' ? 'en' : 'sr')}>{t.otherLanguage}</Button>
+                    <Button onClick={handleCloseGame}>{t.closeGame}</Button>
                 </Stack>
                 {closeAttempted && (
                     <Alert severity="info" sx={{ position: 'absolute' }}>
-                        If the game did not close automatically, please close the browser tab manually.
+                        {t.closeTab}
                     </Alert>
                 )}
             </Stack>

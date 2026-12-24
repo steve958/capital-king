@@ -1,6 +1,7 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useSyncExternalStore } from "react";
 import "./App.css";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import { getLanguage, onLanguageChange } from "./i18n/language";
 import { ensureSignedIn } from "./utilities/auth";
 import Home from "./pages/Home";
 import Achievements from "./pages/Achievements";
@@ -26,6 +27,8 @@ const AppRoutes: React.FC = () => {
 };
 
 const App: React.FC = () => {
+  const language = useSyncExternalStore(onLanguageChange, getLanguage);
+
   useEffect(() => {
     // Sign in early so the scores are ready when needed
     ensureSignedIn().catch((error) => {
@@ -35,7 +38,8 @@ const App: React.FC = () => {
 
   return (
     <Router>
-      <AppRoutes />
+      {/* The key shows every text again when the language changes */}
+      <AppRoutes key={language} />
     </Router>
   );
 };

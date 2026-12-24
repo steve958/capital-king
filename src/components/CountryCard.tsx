@@ -1,5 +1,7 @@
 import React from 'react'
 import { Card, CardContent, Typography, Button, Stack } from '@mui/material'
+import { strings } from '../i18n/strings'
+import { getCountryName } from '../utilities/countryNames'
 import { Country } from '../utilities/dataLoader'
 import { GameMode } from '../utilities/gameModes'
 import FlagImage from './FlagImage'
@@ -18,6 +20,8 @@ interface CountryCardProps {
 }
 
 const CountryCard: React.FC<CountryCardProps> = ({ mode, country, options, result, givenAnswer, onSelect, onNext, onFlagLoad }) => {
+    const t = strings()
+
     const getColor = (option: string) => {
         if (result && option === mode.getAnswer(country)) return 'success'
         if (result && option === givenAnswer) return 'error'
@@ -34,7 +38,7 @@ const CountryCard: React.FC<CountryCardProps> = ({ mode, country, options, resul
                     <FlagImage
                         key={country.country_name}
                         flagUrl={country.flag}
-                        alt={mode.flag === 'question' ? 'Flag to identify' : `Flag of ${country.country_name}`}
+                        alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
                         onLoad={onFlagLoad}
                     />
                 )}
@@ -46,7 +50,7 @@ const CountryCard: React.FC<CountryCardProps> = ({ mode, country, options, resul
                     ))}
                     {result === 'wrong' && (
                         <Button variant="outlined" onClick={onNext}>
-                            {givenAnswer === undefined ? "Time's up! Next" : 'Next'}
+                            {givenAnswer === undefined ? t.timeUpNext : t.next}
                         </Button>
                     )}
                 </Stack>

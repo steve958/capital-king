@@ -1,5 +1,7 @@
-import { Country } from './dataLoader'
+import { strings } from '../i18n/strings'
 import { isCapitalAnswer, isCountryAnswer } from './answers'
+import { getCapitalName, getCountryName } from './countryNames'
+import { Country } from './dataLoader'
 
 export type GameModeId = 'capitals' | 'capitals-typed' | 'flags' | 'flags-typed' | 'countries'
 
@@ -19,61 +21,62 @@ export interface GameMode {
     isCorrect: (country: Country, answer: string) => boolean
 }
 
+// The names are getters, so that they follow the language
 export const gameModes: GameMode[] = [
     {
         id: 'capitals',
-        name: 'Capitals: Choose',
-        getQuestion: country => country.country_name,
+        get name() { return strings().modes.capitals },
+        getQuestion: getCountryName,
         flag: 'shown',
         secondsPerQuestion: 5,
         typed: false,
         scoresCollection: 'scores',
-        getAnswer: country => country.capital_city,
-        isCorrect: (country, answer) => answer === country.capital_city
+        getAnswer: getCapitalName,
+        isCorrect: (country, answer) => answer === getCapitalName(country)
     },
     {
         id: 'capitals-typed',
-        name: 'Capitals: Type',
-        getQuestion: country => country.country_name,
+        get name() { return strings().modes.capitalsTyped },
+        getQuestion: getCountryName,
         flag: 'shown',
         secondsPerQuestion: 15,
         typed: true,
         scoresCollection: 'scores_capitals_typed',
-        getAnswer: country => country.capital_city,
+        getAnswer: getCapitalName,
         isCorrect: isCapitalAnswer
     },
     {
         id: 'flags',
-        name: 'Flags: Choose',
-        getQuestion: () => 'Which country is this?',
+        get name() { return strings().modes.flags },
+        getQuestion: () => strings().whichCountry,
         flag: 'question',
         secondsPerQuestion: 5,
         typed: false,
         scoresCollection: 'scores_flags',
-        getAnswer: country => country.country_name,
-        isCorrect: (country, answer) => answer === country.country_name
+        getAnswer: getCountryName,
+        isCorrect: (country, answer) => answer === getCountryName(country)
     },
     {
         id: 'flags-typed',
-        name: 'Flags: Type',
-        getQuestion: () => 'Which country is this?',
+        get name() { return strings().modes.flagsTyped },
+        getQuestion: () => strings().whichCountry,
         flag: 'question',
         secondsPerQuestion: 15,
         typed: true,
         scoresCollection: 'scores_flags_typed',
-        getAnswer: country => country.country_name,
+        getAnswer: getCountryName,
         isCorrect: isCountryAnswer
     },
     {
         id: 'countries',
-        name: 'Capital to Country',
-        getQuestion: country => `${country.capital_city} is the capital of...`,
+        get name() { return strings().modes.countries },
+        getQuestion: country => strings().capitalOf(getCapitalName(country)),
         flag: 'hidden',
         secondsPerQuestion: 5,
         typed: false,
         scoresCollection: 'scores_countries',
-        getAnswer: country => country.country_name,
-        isCorrect: (country, answer) => answer === country.country_name
+        getAnswer: getCountryName,
+        isCorrect: (country, answer) => answer === getCountryName(country)
     }
 ]
 

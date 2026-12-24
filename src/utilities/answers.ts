@@ -1,3 +1,5 @@
+import { serbianNames } from '../i18n/countries.sr'
+import { getLanguage } from '../i18n/language'
 import { Country } from './dataLoader'
 
 /** Other names accepted for a typed country, by the name used in countries.json. */
@@ -87,29 +89,49 @@ export const lookalikeFlags: Record<string, string> = {
     'Monaco': 'Indonesia'
 }
 
-/** Ignores capitals, accents, spaces, punctuation, a leading "the", and "St" vs "Saint". Spelling still matters. */
+const cyrillic: Record<string, string> = {
+    а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', ђ: 'đ', е: 'e', ж: 'ž', з: 'z', и: 'i', ј: 'j', к: 'k', л: 'l', љ: 'lj', м: 'm',
+    н: 'n', њ: 'nj', о: 'o', п: 'p', р: 'r', с: 's', т: 't', ћ: 'ć', у: 'u', ф: 'f', х: 'h', ц: 'c', ч: 'č', џ: 'dž', ш: 'š'
+}
+
+/**
+ * Ignores capitals, accents, spaces, punctuation, a leading "the", and "St" vs "Saint". Spelling still matters.
+ * Serbian can be typed in Cyrillic too, or with "dj" for "đ".
+ */
 export function normalizeAnswer(name: string): string {
     return name
+        .toLowerCase()
+        .replace(/[а-џ]/g, letter => cyrillic[letter] ?? letter)
+        .replace(/đ/g, 'dj')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .replace(/&/g, ' and ')
+        .replace(/&/g, getLanguage() === 'sr' ? ' i ' : ' and ')
         .trim()
         .replace(/^the\s+/, '')
         .replace(/^saint\b/, 'st')
+        .replace(/^sv(eti|eta)?\b/, 'sv')
         .replace(/[^a-z]/g, '')
+}
+
+/** In Serbian, both the Serbian and the English names count. */
+function getCountryNames(name: string): string[] {
+    const english = [name, ...(countryAliases[name] ?? [])]
+    return getLanguage() === 'sr' ? [...serbianNames[name][0], ...english] : english
 }
 
 export function isCountryAnswer(country: Country, answer: string): boolean {
     const lookalike = lookalikeFlags[country.country_name]
-    return matches(answer, country.country_name, countryAliases)
-        || (lookalike !== undefined && matches(answer, lookalike, countryAliases))
+    return matches(answer, [
+        ...getCountryNames(country.country_name),
+        ...(lookalike ? getCountryNames(lookalike) : [])
+    ])
 }
 
 export function isCapitalAnswer(country: Country, answer: string): boolean {
-    return matches(answer, country.capital_city, capitalAliases)
+    const english = [country.capital_city, ...(capitalAliases[country.capital_city] ?? [])]
+    return matches(answer, getLanguage() === 'sr' ? [...serbianNames[country.country_name][1], ...english] : english)
 }
 
-function matches(answer: string, name: string, aliases: Record<string, string[]>): boolean {
-    return [name, ...(aliases[name] ?? [])].map(normalizeAnswer).includes(normalizeAnswer(answer))
+function matches(answer: string, names: string[]): boolean {
+    return names.map(normalizeAnswer).includes(normalizeAnswer(answer))
 }

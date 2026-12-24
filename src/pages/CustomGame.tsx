@@ -1,10 +1,12 @@
 import React, { useState } from 'react'
 import { Button, Card, CardContent, Container, FormControlLabel, MenuItem, Stack, Switch, TextField, Typography } from '@mui/material'
 import { useNavigate } from 'react-router-dom'
+import { strings } from '../i18n/strings'
 import { continents, loadCountries } from '../utilities/dataLoader'
 import { gameModes } from '../utilities/gameModes'
 
 const CustomGame: React.FC = () => {
+    const t = strings()
     const navigate = useNavigate()
     const [mode, setMode] = useState(gameModes[0].id)
     const [continent, setContinent] = useState('')
@@ -24,39 +26,39 @@ const CustomGame: React.FC = () => {
             <Card sx={{ maxWidth: '400px', marginX: 'auto' }}>
                 <CardContent>
                     <Stack spacing={3}>
-                        <Typography variant="h5" textAlign="center">Custom Game</Typography>
-                        <TextField select label="Quiz" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
+                        <Typography variant="h5" textAlign="center">{t.customGame}</Typography>
+                        <TextField select label={t.quiz} value={mode} onChange={(e) => setMode(e.target.value as typeof mode)}>
                             {gameModes.map((m) => <MenuItem key={m.id} value={m.id}>{m.name}</MenuItem>)}
                         </TextField>
                         <TextField
                             select
-                            label="Countries"
+                            label={t.countries}
                             value={continent}
                             onChange={(e) => setContinent(e.target.value)}
                             // Shows the text for the empty value too
                             slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
                         >
-                            <MenuItem value="">Whole world ({countries.length})</MenuItem>
+                            <MenuItem value="">{t.wholeWorld} ({countries.length})</MenuItem>
                             {continents.map((c) => (
                                 <MenuItem key={c} value={c}>
-                                    {c} ({countries.filter((country) => country.continent === c).length})
+                                    {t.continents[c]} ({countries.filter((country) => country.continent === c).length})
                                 </MenuItem>
                             ))}
                         </TextField>
                         <div>
                             <FormControlLabel
                                 control={<Switch checked={practice} onChange={(e) => setPractice(e.target.checked)} />}
-                                label="Practice"
+                                label={t.practice}
                             />
                             <Typography variant="body2" color="textSecondary">
                                 {practice
-                                    ? 'No timer, and mistakes show the right answer instead of ending the game.'
-                                    : 'Normal rules: beat the timer, and one mistake ends the game.'}
-                                {(practice || continent) && " Scores aren't saved."}
+                                    ? t.practiceRules
+                                    : t.normalRules}
+                                {(practice || continent) && ` ${t.notSaved}`}
                             </Typography>
                         </div>
-                        <Button variant="contained" onClick={handleStart}>Start</Button>
-                        <Button onClick={() => navigate('/')}>Back to Home</Button>
+                        <Button variant="contained" onClick={handleStart}>{t.start}</Button>
+                        <Button onClick={() => navigate('/')}>{t.backToHome}</Button>
                     </Stack>
                 </CardContent>
             </Card>

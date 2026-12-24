@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import GameResult from "../components/GameResult";
 import QuizGame from "../components/QuizGame";
+import { strings } from "../i18n/strings";
 import { continents, Country, loadCountries } from "../utilities/dataLoader";
 import { getGameMode } from "../utilities/gameModes";
 
@@ -16,7 +17,7 @@ const Game: React.FC = () => {
     return (
         <QuizGame
             key={`${mode.id} ${continent} ${practice} ${round.number}`}
-            title={practice ? `Practice: ${mode.name}` : mode.name}
+            title={practice ? strings().practiceTitle(mode.name) : mode.name}
             rules={{
                 mode,
                 questions: round.repeat ?? loadCountries().filter((c) => !continent || c.continent === continent),

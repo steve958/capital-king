@@ -1,5 +1,7 @@
 import React, { useState } from 'react'
 import { Button, Card, CardContent, Stack, TextField, Typography } from '@mui/material'
+import { strings } from '../i18n/strings'
+import { getCountryName } from '../utilities/countryNames'
 import { Country } from '../utilities/dataLoader'
 import { GameMode } from '../utilities/gameModes'
 import FlagImage from './FlagImage'
@@ -20,6 +22,7 @@ interface TypedAnswerCardProps {
 const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
     mode, country, result, canSkip, onSubmit, onNext, onFlagLoad
 }) => {
+    const t = strings()
     const [answer, setAnswer] = useState('')
     const [answerFor, setAnswerFor] = useState(country)
 
@@ -53,7 +56,7 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
                 <FlagImage
                     key={country.country_name}
                     flagUrl={country.flag}
-                    alt={mode.flag === 'question' ? 'Flag to identify' : `Flag of ${country.country_name}`}
+                    alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
                     onLoad={onFlagLoad}
                 />
                 <Stack component="form" direction="row" spacing={1} onSubmit={handleSubmit} sx={{ alignItems: 'flex-start' }}>
@@ -61,13 +64,13 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
                         autoFocus
                         fullWidth
                         size="small"
-                        label={mode.flag === 'question' ? 'Country name' : 'Capital city'}
+                        label={mode.flag === 'question' ? t.countryName : t.capitalCity}
                         value={answer}
                         onChange={(e) => setAnswer(e.target.value)}
                         color={result === 'correct' ? 'success' : 'primary'}
                         error={result === 'wrong'}
                         focused={result ? true : undefined}
-                        helperText={result === 'correct' ? `Correct: ${correctAnswer}` : result === 'wrong' ? `It's ${correctAnswer}` : ' '}
+                        helperText={result === 'correct' ? t.correct(correctAnswer) : result === 'wrong' ? t.itIs(correctAnswer) : ' '}
                         inputProps={{
                             readOnly: result !== undefined,
                             maxLength: 60,
@@ -85,7 +88,7 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
                         // Keeps the focus, and so the keyboard, on the text field
                         onMouseDown={(e) => e.preventDefault()}
                     >
-                        {result === 'wrong' ? 'Next' : canSkip && empty ? 'Skip' : 'OK'}
+                        {result === 'wrong' ? t.next : canSkip && empty ? t.skip : 'OK'}
                     </Button>
                 </Stack>
             </CardContent>
