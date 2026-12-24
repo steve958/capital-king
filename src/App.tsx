@@ -3,6 +3,7 @@ import "./App.css";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import { ensureSignedIn } from "./utilities/auth";
 import Home from "./pages/Home";
+import CustomGame from "./pages/CustomGame";
 import Game from "./pages/Game";
 import HighScores from "./pages/HighScores";
 import { useAndroidBackButton } from "./hooks/useAndroidBackButton";
@@ -14,6 +15,7 @@ const AppRoutes: React.FC = () => {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/game/:mode?" element={<Game />} />
+      <Route path="/custom" element={<CustomGame />} />
       <Route path="/high-scores" element={<HighScores />} />
     </Routes>
   );

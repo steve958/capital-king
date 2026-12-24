@@ -39,4 +39,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Vibration on answers -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 </manifest>

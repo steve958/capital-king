@@ -5,13 +5,27 @@ import { shuffleArray } from '../utilities/shuffleArray'
 
 const NEXT_QUESTION_DELAY_MS = 1000
 
+interface GameRules {
+    /** The countries to ask about */
+    questions: Country[]
+    /** The countries wrong options can come from */
+    allCountries: Country[]
+    mode: GameMode
+    /** Mistakes don't end the game */
+    practice: boolean
+}
+
 interface GameState {
     currentCountry?: Country
     options: string[]
     score: number
     usedCountries: Set<string>
-    /** The current question was answered correctly and the next one is on its way */
+    /** The current question was answered: a correct answer leads to the next one, a mistake waits for the player */
     answered: boolean
+    /** The wrong answer given to the current question */
+    wrongAnswer?: string
+    /** Countries answered wrong in practice */
+    missed: Country[]
     finished: boolean
     winner: boolean
 }
@@ -22,13 +36,15 @@ const initialState: GameState = {
     score: 0,
     usedCountries: new Set(),
     answered: false,
+    wrongAnswer: undefined,
+    missed: [],
     finished: false,
     winner: false
 }
 
 /** The correct answer and three wrong ones, from the same continent where possible, in random order. */
-function createOptions(country: Country, countries: Country[], mode: GameMode): string[] {
-    const others = shuffleArray(countries.filter(c => c.country_name !== country.country_name))
+function createOptions(country: Country, { allCountries, mode }: GameRules): string[] {
+    const others = shuffleArray(allCountries.filter(c => c.country_name !== country.country_name))
     const distractors = [
         ...others.filter(c => c.continent === country.continent),
         ...others.filter(c => c.continent !== country.continent)
@@ -37,72 +53,92 @@ function createOptions(country: Country, countries: Country[], mode: GameMode): 
     return shuffleArray([country, ...distractors].map(mode.getAnswer))
 }
 
-function withNextQuestion(state: GameState, countries: Country[], mode: GameMode): GameState {
-    const available = countries.filter(c => !state.usedCountries.has(c.country_name))
+function withNextQuestion(state: GameState, rules: GameRules): GameState {
+    if (state.finished) return state
+
+    const available = rules.questions.filter(c => !state.usedCountries.has(c.country_name))
     if (available.length === 0) {
-        // All guessed correctly
-        return { ...state, finished: true, winner: true }
+        return { ...state, finished: true, winner: state.missed.length === 0 }
     }
 
     const country = available[Math.floor(Math.random() * available.length)]
     return {
         ...state,
         currentCountry: country,
-        options: mode.typed ? [] : createOptions(country, countries, mode),
-        answered: false
+        options: rules.mode.typed ? [] : createOptions(country, rules),
+        answered: false,
+        wrongAnswer: undefined
     }
 }
 
-function withAnswer(state: GameState, answer: string, mode: GameMode): GameState {
+function withAnswer(state: GameState, answer: string, { mode, practice }: GameRules): GameState {
+    const country = state.currentCountry
     // Extra taps on a question that is already answered must not count
-    if (!state.currentCountry || state.answered || state.finished) return state
+    if (!country || state.answered || state.finished) return state
 
-    if (!mode.isCorrect(state.currentCountry, answer)) {
-        return { ...state, finished: true }
+    const correct = mode.isCorrect(country, answer)
+    if (!correct && !practice) {
+        return { ...state, wrongAnswer: answer, finished: true }
     }
     return {
         ...state,
-        score: state.score + 1,
-        usedCountries: new Set(state.usedCountries).add(state.currentCountry.country_name),
+        score: correct ? state.score + 1 : state.score,
+        usedCountries: new Set(state.usedCountries).add(country.country_name),
+        missed: correct ? state.missed : [...state.missed, country],
+        wrongAnswer: correct ? undefined : answer,
         answered: true
     }
 }
 
-export function useGameLogic(countries: Country[], mode: GameMode) {
+/** The rules must stay the same object for the whole game. */
+export function useGameLogic(rules: GameRules) {
     const [gameState, setGameState] = useState<GameState>(initialState)
-    const { answered, currentCountry } = gameState
+    const { answered, currentCountry, wrongAnswer } = gameState
+    const answeredCorrectly = answered && wrongAnswer === undefined
     const started = useRef(false)
 
     // Every update below works from the latest state, never from an earlier render's copy.
     useEffect(() => {
-        if (started.current || countries.length === 0) return
+        if (started.current) return
         started.current = true
-        setGameState(prev => withNextQuestion(prev, countries, mode))
-    }, [countries, mode])
+        setGameState(prev => withNextQuestion(prev, rules))
+    }, [rules])
 
     useEffect(() => {
-        if (!answered) return
+        if (!answeredCorrectly) return
         const timer = setTimeout(
-            () => setGameState(prev => withNextQuestion(prev, countries, mode)),
+            () => setGameState(prev => withNextQuestion(prev, rules)),
             NEXT_QUESTION_DELAY_MS
         )
         return () => clearTimeout(timer)
-    }, [answered, countries, mode])
+    }, [answeredCorrectly, rules])
 
     const submitAnswer = useCallback((answer: string) => {
         // An answer given just as the question changes must not count for the new one
-        setGameState(prev => prev.currentCountry === currentCountry ? withAnswer(prev, answer, mode) : prev)
-    }, [currentCountry, mode])
+        setGameState(prev => prev.currentCountry === currentCountry ? withAnswer(prev, answer, rules) : prev)
+    }, [currentCountry, rules])
+
+    /** Moves on after a mistake in practice. */
+    const nextQuestion = useCallback(() => {
+        setGameState(prev => prev.answered && prev.wrongAnswer !== undefined ? withNextQuestion(prev, rules) : prev)
+    }, [rules])
 
     /** Ends the game because the player did not answer in time. */
     const timeUp = useCallback(() => {
         setGameState(prev => prev.answered || prev.finished ? prev : { ...prev, finished: true })
     }, [])
 
+    /** Ends practice early. */
+    const finish = useCallback(() => {
+        setGameState(prev => ({ ...prev, finished: true }))
+    }, [])
+
     return {
         ...gameState,
-        totalCountries: countries.length,
+        answeredCorrectly,
         submitAnswer,
-        timeUp
+        nextQuestion,
+        timeUp,
+        finish
     }
 }

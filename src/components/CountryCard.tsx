@@ -7,12 +7,18 @@ interface CountryCardProps {
     /** Leaves the name out, for modes where it is the answer */
     hideCountry: boolean
     options: string[]
+    /** Set once the question is answered, to mark the right and wrong options */
+    correctOption?: string
+    wrongOption?: string
     onSelect: (option: string) => void
+    onNext: () => void
     flagUrl: string
     onFlagLoad: () => void
 }
 
-const CountryCard: React.FC<CountryCardProps> = ({ country, hideCountry, options, onSelect, flagUrl, onFlagLoad }) => {
+const CountryCard: React.FC<CountryCardProps> = ({
+    country, hideCountry, options, correctOption, wrongOption, onSelect, onNext, flagUrl, onFlagLoad
+}) => {
     return (
         <Card style={{ margin: '16px' }}>
             <CardContent>
@@ -27,10 +33,18 @@ const CountryCard: React.FC<CountryCardProps> = ({ country, hideCountry, options
                 />
                 <Stack spacing={2}>
                     {options.map((option) => (
-                        <Button key={option} variant="contained" onClick={() => onSelect(option)}>
+                        <Button
+                            key={option}
+                            variant="contained"
+                            color={option === correctOption ? 'success' : option === wrongOption ? 'error' : 'primary'}
+                            onClick={() => onSelect(option)}
+                        >
                             {option}
                         </Button>
                     ))}
+                    {wrongOption !== undefined && (
+                        <Button variant="outlined" onClick={onNext}>Next</Button>
+                    )}
                 </Stack>
             </CardContent>
         </Card>

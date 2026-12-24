@@ -3,6 +3,7 @@ import { Alert, Container, Tab, Tabs, Typography, List, ListItem, ListItemText, 
 import { getHighScores, HighScore } from '../utilities/highScores'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { gameModes, getGameMode } from '../utilities/gameModes'
+import { getPersonalBest } from '../utilities/personalBest'
 import crown from '../assets/crown.png'
 
 const HighScores: React.FC = () => {
@@ -49,6 +50,9 @@ const HighScores: React.FC = () => {
             >
                 {gameModes.map((m) => <Tab key={m.id} value={m.id} label={m.shortName} />)}
             </Tabs>
+            {getPersonalBest(mode) > 0 && (
+                <Typography sx={{ marginTop: '16px' }}>Your best on this device: {getPersonalBest(mode)}</Typography>
+            )}
             {loading ? (
                 <CircularProgress sx={{ margin: '20px' }} />
             ) : failed ? (

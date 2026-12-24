@@ -27,3 +27,5 @@ for (const entry of countriesData) {
 export function loadCountries(): Country[] {
     return countriesData;
 }
+
+export const continents = [...new Set(countriesData.map((c) => c.continent))].sort();

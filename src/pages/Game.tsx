@@ -1,186 +1,98 @@
 // Game.tsx
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@mui/material";
+import { useParams, useSearchParams } from "react-router-dom";
 import Header from "../components/Header";
 import CountryCard from "../components/CountryCard";
+import GameResult from "../components/GameResult";
 import QuestionTimer from "../components/QuestionTimer";
-import TypedAnswerCard from "../components/TypedAnswerCard";
 import ScoreSnackbar from "../components/ScoreSnackbar";
 import TransitionWrapper from "../components/TransitionWrapper";
+import TypedAnswerCard from "../components/TypedAnswerCard";
 import { useGameLogic } from "../hooks/useGameLogic";
-import { useNavigate, useParams } from "react-router-dom";
-import { loadCountries } from "../utilities/dataLoader";
+import { continents, Country, loadCountries } from "../utilities/dataLoader";
+import { playEffect } from "../utilities/effects";
 import { GameMode, getGameMode } from "../utilities/gameModes";
-import { attemptUpdateHighScores, createScoreId } from "../utilities/highScores";
-import {
-    Alert,
-    Container,
-    Card,
-    CardContent,
-    Typography,
-    Button,
-    TextField,
-    Stack,
-    CircularProgress
-} from "@mui/material";
 
-const Game: React.FC<{ mode: GameMode }> = ({ mode }) => {
-    const navigate = useNavigate();
-    const countries = loadCountries();
-    const [loaded, setLoaded] = useState(false);
+interface GameProps {
+    mode: GameMode;
+    practice: boolean;
+    ranked: boolean;
+    questions: Country[];
+    onPlayAgain: () => void;
+    onRepeat: (countries: Country[]) => void;
+}
 
+const Game: React.FC<GameProps> = ({ mode, practice, ranked, questions, onPlayAgain, onRepeat }) => {
+    const [rules] = useState({ questions, allCountries: loadCountries(), mode, practice });
     const {
         currentCountry,
         options,
         score,
         finished,
         winner,
-        totalCountries,
+        missed,
         usedCountries,
         answered,
+        answeredCorrectly,
+        wrongAnswer,
         submitAnswer,
+        nextQuestion,
         timeUp,
-    } = useGameLogic(countries, mode);
+        finish,
+    } = useGameLogic(rules);
 
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [transitionIn, setTransitionIn] = useState(true);
     const [loadedFlag, setLoadedFlag] = useState('');
-
-    const [playerId, setPlayerId] = useState('');
-    const [hasSubmitted, setHasSubmitted] = useState(false);
-    const [idError, setIdError] = useState(false);
-    const [highScoreStatus, setHighScoreStatus] = useState<'success' | 'failure' | null>(null); // New state
-    const [scoreId] = useState(createScoreId);
-    const [submitting, setSubmitting] = useState(false);
-    const [submitFailed, setSubmitFailed] = useState(false);
+    const mistakeTime = useRef(0);
 
     useEffect(() => {
-        // Simulate data loading delay if needed
-        // For now, just setLoaded on next tick
-        setTimeout(() => setLoaded(true), 100);
-    }, []);
-
-    const handleCloseSnackbar = () => setSnackbarOpen(false);
-
-    const handleSelect = (option: string) => {
-        if (answered) return; // ignore extra taps while the next question loads
-        submitAnswer(option);
-        setSnackbarOpen(true);
-        setTransitionIn(false);
-        setTimeout(() => setTransitionIn(true), 1100);
-    };
-
-    const handleSubmit = async () => {
-        if (playerId.length !== 5) {
-            setIdError(true);
-            return;
+        if (finished) {
+            if (winner) playEffect('win');
+            else if (!practice) playEffect('wrong');
+        } else if (answered) {
+            playEffect(answeredCorrectly ? 'correct' : 'wrong');
         }
-        setSubmitting(true);
-        setSubmitFailed(false);
-        try {
-            const isHighScore = await attemptUpdateHighScores(mode, score, playerId, scoreId);
-            setHighScoreStatus(isHighScore ? 'success' : 'failure');
-            setHasSubmitted(true);
-        } catch (error) {
-            console.error("Error submitting score:", error);
-            setSubmitFailed(true);
-        } finally {
-            setSubmitting(false);
-        }
-    };
-
-    if (!loaded) {
-        // Show a loading spinner while data (countries) is loading
-        return (
-            <Container style={{ marginTop: "40px", textAlign: 'center' }}>
-                <CircularProgress />
-                <Typography variant="body1" sx={{ marginTop: '16px' }}>Loading game data...</Typography>
-            </Container>
-        );
-    }
+    }, [finished, winner, practice, answered, answeredCorrectly]);
 
     if (finished) {
         return (
-            <Container style={{ marginTop: "40px" }}>
-                <Card>
-                    <CardContent
-                        sx={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            justifyContent: 'center',
-                            alignItems: 'center'
-                        }}
-                    >
-                        {winner ? (
-                            <Typography variant="h5">
-                                Winner! Perfect Score: {score}
-                            </Typography>
-                        ) : (
-                            <Typography variant="h5">
-                                Game Over! Your Score: {score}
-                            </Typography>
-                        )}
-
-                        {!hasSubmitted ? (
-                            <Stack spacing={2} sx={{ marginTop: '20px', width: '100%', maxWidth: '300px' }}>
-                                <Typography variant="body1">
-                                    Please enter a 5-character player ID:
-                                </Typography>
-                                <TextField
-                                    variant="outlined"
-                                    value={playerId}
-                                    onChange={(e) => {
-                                        setPlayerId(e.target.value.toUpperCase());
-                                        if (e.target.value.length === 5) {
-                                            setIdError(false);
-                                        }
-                                    }}
-                                    disabled={submitting}
-                                    error={idError}
-                                    helperText={idError ? "Player ID must be exactly 5 characters" : "Everyone can see this, so don't use your real name."}
-                                    inputProps={{ maxLength: 5, style: { textTransform: 'uppercase' } }}
-                                />
-                                {submitFailed && (
-                                    <Alert severity="error">
-                                        Couldn't submit your score. Check your connection and try again.
-                                    </Alert>
-                                )}
-                                <Button variant="contained" onClick={handleSubmit} disabled={submitting}>
-                                    {submitting ? "Submitting..." : submitFailed ? "Retry" : "Submit"}
-                                </Button>
-                                {submitFailed && !submitting && (
-                                    <Button onClick={() => navigate("/")}>
-                                        Leave without saving
-                                    </Button>
-                                )}
-                            </Stack>
-                        ) : (
-                            <Stack spacing={2} sx={{ marginTop: '20px' }}>
-                                {highScoreStatus === 'success' ? (
-                                    <Typography variant="body1">🎉 Congratulations! Your score is among the top 8!</Typography>
-                                ) : highScoreStatus === 'failure' ? (
-                                    <Typography variant="body1">😕 Sorry, your score did not make it to the top 8.</Typography>
-                                ) : (
-                                    <Typography variant="body1">Thank you! Your score has been recorded.</Typography>
-                                )}
-                                <Button variant="contained" onClick={() => navigate("/")}>
-                                    Back to Home
-                                </Button>
-                            </Stack>
-                        )}
-                    </CardContent>
-                </Card>
-            </Container>
+            <GameResult
+                mode={mode}
+                practice={practice}
+                ranked={ranked}
+                score={score}
+                answeredCount={usedCountries.size}
+                winner={winner}
+                lastCountry={winner || practice ? undefined : currentCountry}
+                wrongAnswer={wrongAnswer}
+                missed={missed}
+                onPlayAgain={onPlayAgain}
+                onRepeatMissed={() => onRepeat(missed)}
+            />
         );
     }
 
-    if (!currentCountry) {
-        return (
-            <Container style={{ marginTop: "40px", textAlign: 'center' }}>
-                <CircularProgress />
-                <Typography variant="body1" sx={{ marginTop: '16px' }}>Loading question...</Typography>
-            </Container>
-        );
-    }
+    // Only until the first question is picked, right after the first render
+    if (!currentCountry) return null;
+
+    const handleAnswer = (answer: string) => {
+        if (answered) return; // ignore extra taps while the next question loads
+        submitAnswer(answer);
+        if (!mode.isCorrect(currentCountry, answer)) {
+            mistakeTime.current = Date.now();
+        } else if (!mode.typed) {
+            setSnackbarOpen(true);
+            setTransitionIn(false);
+            setTimeout(() => setTransitionIn(true), 1100);
+        }
+    };
+
+    const handleNext = () => {
+        // A double tap on the answer shouldn't skip past the correction
+        if (Date.now() - mistakeTime.current > 500) nextQuestion();
+    };
 
     const handleFlagLoad = () => setLoadedFlag(currentCountry.flag);
 
@@ -193,22 +105,29 @@ const Game: React.FC<{ mode: GameMode }> = ({ mode }) => {
             onTimeUp={timeUp}
         />
     );
+    const timerOrFinish = practice ? (
+        <div style={{ textAlign: 'center' }}>
+            <Button onClick={finish}>Finish practice</Button>
+        </div>
+    ) : timer;
 
     return (
         <>
             <Header
-                title={mode.name}
-                progress={{ current: usedCountries.size, total: totalCountries }}
+                title={practice ? `Practice: ${mode.shortName}` : mode.name}
+                progress={{ current: usedCountries.size, total: questions.length }}
             />
             {mode.typed ? (
                 <>
                     {/* Always takes up its space, so the card below doesn't jump */}
-                    <div style={{ height: '48px' }}>{timer}</div>
+                    <div style={{ height: '48px' }}>{timerOrFinish}</div>
                     <TypedAnswerCard
                         country={currentCountry.country_name}
                         flagUrl={currentCountry.flag}
-                        answered={answered}
-                        onSubmit={submitAnswer}
+                        result={!answered ? undefined : answeredCorrectly ? 'correct' : 'wrong'}
+                        canSkip={practice}
+                        onSubmit={handleAnswer}
+                        onNext={handleNext}
                         onFlagLoad={handleFlagLoad}
                     />
                 </>
@@ -218,26 +137,50 @@ const Game: React.FC<{ mode: GameMode }> = ({ mode }) => {
                         country={currentCountry.country_name}
                         hideCountry={mode.guessCountry}
                         options={options}
-                        onSelect={handleSelect}
+                        correctOption={answered ? mode.getAnswer(currentCountry) : undefined}
+                        wrongOption={wrongAnswer}
+                        onSelect={handleAnswer}
+                        onNext={handleNext}
                         flagUrl={currentCountry.flag}
                         onFlagLoad={handleFlagLoad}
                     />
-                    {timer}
+                    {timerOrFinish}
                 </TransitionWrapper>
             )}
 
             <ScoreSnackbar
                 open={snackbarOpen}
                 message={`Score: ${score}`}
-                onClose={handleCloseSnackbar}
+                onClose={() => setSnackbarOpen(false)}
             />
         </>
     );
 };
 
+/** Reads the game from the URL, e.g. /game/flags?continent=Europe&practice=1, and restarts it for each round. */
 const GamePage: React.FC = () => {
     const mode = getGameMode(useParams().mode);
-    return <Game key={mode.id} mode={mode} />;
+    const [searchParams] = useSearchParams();
+    const practice = searchParams.get('practice') === '1';
+    const continent = continents.find((c) => c === searchParams.get('continent'));
+    const [round, setRound] = useState<{ number: number; repeat?: Country[] }>({ number: 0 });
+
+    const questions = useMemo(
+        () => round.repeat ?? loadCountries().filter((c) => !continent || c.continent === continent),
+        [round, continent]
+    );
+
+    return (
+        <Game
+            key={`${mode.id} ${continent} ${practice} ${round.number}`}
+            mode={mode}
+            practice={practice}
+            ranked={!practice && !continent}
+            questions={questions}
+            onPlayAgain={() => setRound({ number: round.number + 1 })}
+            onRepeat={(countries) => setRound({ number: round.number + 1, repeat: countries })}
+        />
+    );
 };
 
 export default GamePage;

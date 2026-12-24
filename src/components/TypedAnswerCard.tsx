@@ -5,14 +5,19 @@ import FlagImage from './FlagImage'
 interface TypedAnswerCardProps {
     country: string
     flagUrl: string
-    /** The answer was correct and the next question is on its way */
-    answered: boolean
+    /** What came of the current answer, once there is one */
+    result?: 'correct' | 'wrong'
+    /** Lets the player skip with an empty answer. Otherwise it's ignored, so an accident can't end the game. */
+    canSkip: boolean
     onSubmit: (answer: string) => void
+    onNext: () => void
     onFlagLoad: () => void
 }
 
 /** Stays mounted between questions, so the phone's keyboard stays open. */
-const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({ country, flagUrl, answered, onSubmit, onFlagLoad }) => {
+const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
+    country, flagUrl, result, canSkip, onSubmit, onNext, onFlagLoad
+}) => {
     const [answer, setAnswer] = useState('')
     const [answerFor, setAnswerFor] = useState(country)
 
@@ -22,10 +27,15 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({ country, flagUrl, ans
         setAnswer('')
     }
 
+    const empty = !answer.trim()
+
     const handleSubmit = (event: React.FormEvent) => {
         event.preventDefault()
-        // An accidental empty answer shouldn't end the game
-        if (answer.trim()) onSubmit(answer)
+        if (result === 'wrong') {
+            onNext()
+        } else if (!empty || canSkip) {
+            onSubmit(answer)
+        }
     }
 
     return (
@@ -40,11 +50,12 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({ country, flagUrl, ans
                         label="Country name"
                         value={answer}
                         onChange={(e) => setAnswer(e.target.value)}
-                        color={answered ? 'success' : 'primary'}
-                        focused={answered || undefined}
-                        helperText={answered ? `Correct: ${country}` : ' '}
+                        color={result === 'correct' ? 'success' : 'primary'}
+                        error={result === 'wrong'}
+                        focused={result ? true : undefined}
+                        helperText={result === 'correct' ? `Correct: ${country}` : result === 'wrong' ? `It's ${country}` : ' '}
                         inputProps={{
-                            readOnly: answered,
+                            readOnly: result !== undefined,
                             maxLength: 60,
                             autoComplete: 'off',
                             autoCorrect: 'off',
@@ -60,7 +71,7 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({ country, flagUrl, ans
                         // Keeps the focus, and so the keyboard, on the text field
                         onMouseDown={(e) => e.preventDefault()}
                     >
-                        OK
+                        {result === 'wrong' ? 'Next' : canSkip && empty ? 'Skip' : 'OK'}
                     </Button>
                 </Stack>
             </CardContent>
