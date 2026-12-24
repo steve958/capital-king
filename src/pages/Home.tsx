@@ -3,6 +3,7 @@ import { Button, Container, Stack, Typography, Alert } from "@mui/material";
 import { useNavigate } from "react-router-dom";
 import { Capacitor } from "@capacitor/core";
 import { App as NativeApp } from "@capacitor/app";
+import { gameModes } from "../utilities/gameModes";
 import crown from '../assets/crown.png'
 
 const Home: React.FC = () => {
@@ -23,24 +24,28 @@ const Home: React.FC = () => {
     return (
         <Container
             sx={{
-                marginTop: "80px",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                height: "100vw",
+                minHeight: "100%",
+                paddingY: "16px",
             }}
 
         >
-            <Stack spacing={4} alignItems="center">
+            <Stack spacing={2} alignItems="center">
                 <Typography variant="h4">Capital King</Typography>
                 <img src={crown} alt="" />
-                <Button
-                    variant="contained"
-                    color="primary"
-                    onClick={() => navigate("/game")}
-                >
-                    Start Game
-                </Button>
+                {gameModes.map((mode) => (
+                    <Button
+                        key={mode.id}
+                        variant="contained"
+                        color="primary"
+                        onClick={() => navigate(`/game/${mode.id}`)}
+                        sx={{ width: '220px' }}
+                    >
+                        {mode.name}
+                    </Button>
+                ))}
                 <Button
                     sx={{ color: 'white' }}
                     variant="contained"

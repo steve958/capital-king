@@ -2,13 +2,15 @@
 import React, { useEffect, useState } from "react";
 import Header from "../components/Header";
 import CountryCard from "../components/CountryCard";
+import QuestionTimer from "../components/QuestionTimer";
+import TypedAnswerCard from "../components/TypedAnswerCard";
 import ScoreSnackbar from "../components/ScoreSnackbar";
 import TransitionWrapper from "../components/TransitionWrapper";
 import { useGameLogic } from "../hooks/useGameLogic";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { loadCountries } from "../utilities/dataLoader";
-import { attemptUpdateHighScores, createScoreId } from "../utilities/highScores"; // Updated import
-import Countdown, { CountdownRendererFn } from "react-countdown";
+import { GameMode, getGameMode } from "../utilities/gameModes";
+import { attemptUpdateHighScores, createScoreId } from "../utilities/highScores";
 import {
     Alert,
     Container,
@@ -21,7 +23,7 @@ import {
     CircularProgress
 } from "@mui/material";
 
-const Game: React.FC = () => {
+const Game: React.FC<{ mode: GameMode }> = ({ mode }) => {
     const navigate = useNavigate();
     const countries = loadCountries();
     const [loaded, setLoaded] = useState(false);
@@ -35,13 +37,13 @@ const Game: React.FC = () => {
         totalCountries,
         usedCountries,
         answered,
-        selectCapital,
+        submitAnswer,
         timeUp,
-    } = useGameLogic(countries);
+    } = useGameLogic(countries, mode);
 
     const [snackbarOpen, setSnackbarOpen] = useState(false);
     const [transitionIn, setTransitionIn] = useState(true);
-    const [countdownKey, setCountdownKey] = useState(0);
+    const [loadedFlag, setLoadedFlag] = useState('');
 
     const [playerId, setPlayerId] = useState('');
     const [hasSubmitted, setHasSubmitted] = useState(false);
@@ -57,18 +59,11 @@ const Game: React.FC = () => {
         setTimeout(() => setLoaded(true), 100);
     }, []);
 
-    // Start countdown on new country
-    useEffect(() => {
-        if (currentCountry && !finished) {
-            setCountdownKey((prevKey) => prevKey + 1);
-        }
-    }, [currentCountry, finished]);
-
     const handleCloseSnackbar = () => setSnackbarOpen(false);
 
-    const handleSelect = (capital: string) => {
+    const handleSelect = (option: string) => {
         if (answered) return; // ignore extra taps while the next question loads
-        selectCapital(capital);
+        submitAnswer(option);
         setSnackbarOpen(true);
         setTransitionIn(false);
         setTimeout(() => setTransitionIn(true), 1100);
@@ -82,7 +77,7 @@ const Game: React.FC = () => {
         setSubmitting(true);
         setSubmitFailed(false);
         try {
-            const isHighScore = await attemptUpdateHighScores(score, playerId, scoreId);
+            const isHighScore = await attemptUpdateHighScores(mode, score, playerId, scoreId);
             setHighScoreStatus(isHighScore ? 'success' : 'failure');
             setHasSubmitted(true);
         } catch (error) {
@@ -90,26 +85,6 @@ const Game: React.FC = () => {
             setSubmitFailed(true);
         } finally {
             setSubmitting(false);
-        }
-    };
-
-    const renderer: CountdownRendererFn = ({ seconds, completed }) => {
-        if (completed) {
-            return null;
-        } else {
-            return (
-                <div
-                    style={{
-                        textAlign: "center",
-                        fontSize: "95px",
-                        marginTop: "20px",
-                        transition: "all 0.5s ease-in-out",
-                        color: seconds <= 2 ? "red" : "#2C86E6",
-                    }}
-                >
-                    {seconds}
-                </div>
-            );
         }
     };
 
@@ -207,30 +182,49 @@ const Game: React.FC = () => {
         );
     }
 
+    const handleFlagLoad = () => setLoadedFlag(currentCountry.flag);
+
+    // When the flag is the question, the clock waits until it can be seen
+    const timer = !answered && (!mode.guessCountry || loadedFlag === currentCountry.flag) && (
+        <QuestionTimer
+            key={currentCountry.country_name}
+            seconds={mode.secondsPerQuestion}
+            compact={mode.typed}
+            onTimeUp={timeUp}
+        />
+    );
+
     return (
         <>
             <Header
-                title="CapitalKing"
+                title={mode.name}
                 progress={{ current: usedCountries.size, total: totalCountries }}
             />
-            <TransitionWrapper inProp={transitionIn}>
-                <CountryCard
-                    country={currentCountry.country_name}
-                    options={options}
-                    onSelect={handleSelect}
-                    flagUrl={currentCountry.flag}
-                />
-                {!answered && (
-                    <Countdown
-                        key={countdownKey}
-                        date={Date.now() + 5000} // 5 seconds
-                        renderer={renderer}
-                        onComplete={() => {
-                            timeUp();
-                        }}
+            {mode.typed ? (
+                <>
+                    {/* Always takes up its space, so the card below doesn't jump */}
+                    <div style={{ height: '48px' }}>{timer}</div>
+                    <TypedAnswerCard
+                        country={currentCountry.country_name}
+                        flagUrl={currentCountry.flag}
+                        answered={answered}
+                        onSubmit={submitAnswer}
+                        onFlagLoad={handleFlagLoad}
                     />
-                )}
-            </TransitionWrapper>
+                </>
+            ) : (
+                <TransitionWrapper inProp={transitionIn}>
+                    <CountryCard
+                        country={currentCountry.country_name}
+                        hideCountry={mode.guessCountry}
+                        options={options}
+                        onSelect={handleSelect}
+                        flagUrl={currentCountry.flag}
+                        onFlagLoad={handleFlagLoad}
+                    />
+                    {timer}
+                </TransitionWrapper>
+            )}
 
             <ScoreSnackbar
                 open={snackbarOpen}
@@ -241,4 +235,9 @@ const Game: React.FC = () => {
     );
 };
 
-export default Game;
+const GamePage: React.FC = () => {
+    const mode = getGameMode(useParams().mode);
+    return <Game key={mode.id} mode={mode} />;
+};
+
+export default GamePage;

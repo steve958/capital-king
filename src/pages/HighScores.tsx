@@ -1,27 +1,36 @@
-import React, { useCallback, useEffect, useState } from 'react'
-import { Alert, Container, Typography, List, ListItem, ListItemText, Button, CircularProgress } from '@mui/material'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { Alert, Container, Tab, Tabs, Typography, List, ListItem, ListItemText, Button, CircularProgress } from '@mui/material'
 import { getHighScores, HighScore } from '../utilities/highScores'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { gameModes, getGameMode } from '../utilities/gameModes'
 import crown from '../assets/crown.png'
 
 const HighScores: React.FC = () => {
     const navigate = useNavigate();
+    const [searchParams, setSearchParams] = useSearchParams();
+    const mode = getGameMode(searchParams.get('mode'));
     const [scores, setScores] = useState<HighScore[]>([]);
     const [loading, setLoading] = useState(true);
     const [failed, setFailed] = useState(false);
 
+    const latestRequest = useRef(0);
+
     const loadScores = useCallback(async () => {
+        // Ignore answers that arrive after another tab was opened
+        const request = ++latestRequest.current;
+        const isLatest = () => request === latestRequest.current;
         setLoading(true);
         setFailed(false);
         try {
-            setScores(await getHighScores());
+            const topScores = await getHighScores(mode);
+            if (isLatest()) setScores(topScores);
         } catch (error) {
             console.error('Error loading high scores:', error);
-            setFailed(true);
+            if (isLatest()) setFailed(true);
         } finally {
-            setLoading(false);
+            if (isLatest()) setLoading(false);
         }
-    }, []);
+    }, [mode]);
 
     useEffect(() => {
         loadScores();
@@ -32,6 +41,14 @@ const HighScores: React.FC = () => {
             <Typography variant="h4" gutterBottom textAlign='center'>
                 High Scores
             </Typography>
+            <Tabs
+                value={mode.id}
+                onChange={(_, id) => setSearchParams({ mode: id }, { replace: true })}
+                variant="fullWidth"
+                sx={{ width: '100%', maxWidth: '500px' }}
+            >
+                {gameModes.map((m) => <Tab key={m.id} value={m.id} label={m.shortName} />)}
+            </Tabs>
             {loading ? (
                 <CircularProgress sx={{ margin: '20px' }} />
             ) : failed ? (
@@ -42,6 +59,8 @@ const HighScores: React.FC = () => {
                 >
                     Couldn't load high scores. Check your connection.
                 </Alert>
+            ) : scores.length === 0 ? (
+                <Typography sx={{ margin: '20px 0' }}>No scores yet. Be the first!</Typography>
             ) : (
                 <List>
                     {scores.map((s, index) => (

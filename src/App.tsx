@@ -13,7 +13,7 @@ const AppRoutes: React.FC = () => {
   return (
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/game" element={<Game />} />
+      <Route path="/game/:mode?" element={<Game />} />
       <Route path="/high-scores" element={<HighScores />} />
     </Routes>
   );

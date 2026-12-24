@@ -1,63 +1,34 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Card, CardContent, Typography, Button, Stack } from '@mui/material'
+import FlagImage from './FlagImage'
 
 interface CountryCardProps {
     country: string
+    /** Leaves the name out, for modes where it is the answer */
+    hideCountry: boolean
     options: string[]
-    onSelect: (capital: string) => void
-    flagUrl: string // new prop
+    onSelect: (option: string) => void
+    flagUrl: string
+    onFlagLoad: () => void
 }
 
-const CountryCard: React.FC<CountryCardProps> = ({ country, options, onSelect, flagUrl }) => {
-    const [imgError, setImgError] = useState(false)
-
-    const flagStyle = {
-        width: '100%',
-        maxHeight: '150px',
-        height: '150px',
-        objectFit: 'contain' as const,
-        marginBottom: '16px',
-    }
-
+const CountryCard: React.FC<CountryCardProps> = ({ country, hideCountry, options, onSelect, flagUrl, onFlagLoad }) => {
     return (
         <Card style={{ margin: '16px' }}>
             <CardContent>
                 <Typography variant="h5" gutterBottom textAlign='center'>
-                    {country}
+                    {hideCountry ? 'Which country is this?' : country}
                 </Typography>
-                {!imgError ? (
-                    <img
-                        src={flagUrl}
-                        alt={`Flag of ${country}`}
-                        style={{
-                            ...flagStyle,
-                            // Outlines the flag's own shape, so white edges stand out from the card (and Nepal isn't boxed in)
-                            filter: 'drop-shadow(0 0 1px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 1px rgba(0, 0, 0, 0.5))',
-                        }}
-                        onError={() => setImgError(true)}
-                        loading="lazy"
-                    />
-                ) : (
-                    <div
-                        style={{
-                            ...flagStyle,
-                            backgroundColor: '#f5f5f5',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            border: '1px solid #ddd',
-                            borderRadius: '4px'
-                        }}
-                    >
-                        <Typography variant="body1" color="textSecondary">
-                            🏳️ Flag not available
-                        </Typography>
-                    </div>
-                )}
+                <FlagImage
+                    key={country}
+                    flagUrl={flagUrl}
+                    alt={hideCountry ? 'Flag to identify' : `Flag of ${country}`}
+                    onLoad={onFlagLoad}
+                />
                 <Stack spacing={2}>
-                    {options.map((city) => (
-                        <Button key={city} variant="contained" onClick={() => onSelect(city)}>
-                            {city}
+                    {options.map((option) => (
+                        <Button key={option} variant="contained" onClick={() => onSelect(option)}>
+                            {option}
                         </Button>
                     ))}
                 </Stack>
