@@ -13,21 +13,23 @@ Capital King: World Capitals
 ### Short description (max 80 characters)
 
 ```text
-Name capitals and flags from all over the world. One mistake ends the game!
+Name capitals, flags and countries on the map. One mistake ends the game!
 ```
 
 ### Full description (max 4000 characters)
 
 ```text
-How many capitals and flags can you name before one mistake ends your game?
+How many capitals, flags and countries can you name before one mistake ends your game?
 
-Capital King takes you through 197 countries. Pick the right answer from four choices in 5 seconds, or prove you really know it by typing it yourself in 15.
+Capital King takes you through 197 countries. Pick the right answer from four choices in 5 seconds (8 on the map), or prove you really know it by typing it yourself in 15.
 
-FIVE QUIZZES
+SEVEN QUIZZES
 • Capitals: Choose – pick a country's capital from four cities
 • Capitals: Type – write the capital yourself
 • Flags: Choose – pick the country that a flag belongs to
 • Flags: Type – name the country from its flag alone
+• Map: Choose – pick the country highlighted on a map of its continent
+• Map: Type – name the highlighted country yourself
 • Capital to Country – see a capital and find its country
 
 The wrong choices usually come from the same continent, so guessing won't get you far. You'll need to know your Bratislava from your Ljubljana.
@@ -63,6 +65,15 @@ Welcome to Capital King!
 • In English and Serbian
 ```
 
+### Release notes for the map quizzes (max 500 characters)
+
+```text
+Two new quizzes: find your way around the map!
+• Map: Choose – pick the highlighted country from four answers
+• Map: Type – name it yourself
+• Both work in practice too, for one continent or the whole world
+```
+
 ## Serbian (Latin script)
 
 ### App name (max 30 characters)
@@ -74,21 +85,23 @@ Capital King: Glavni gradovi
 ### Short description (max 80 characters)
 
 ```text
-Pogodi glavne gradove i zastave celog sveta. Jedna greška prekida igru!
+Pogodi glavne gradove, zastave i države na mapi. Jedna greška prekida igru!
 ```
 
 ### Full description (max 4000 characters)
 
 ```text
-Koliko glavnih gradova i zastava znaš pre nego što te jedna greška izbaci iz igre?
+Koliko glavnih gradova, zastava i država znaš pre nego što te jedna greška izbaci iz igre?
 
-Capital King te vodi kroz 197 država. Izaberi tačan odgovor među četiri ponuđena za 5 sekundi ili dokaži da ga zaista znaš i upiši ga za 15.
+Capital King te vodi kroz 197 država. Izaberi tačan odgovor među četiri ponuđena za 5 sekundi (8 na mapi) ili dokaži da ga zaista znaš i upiši ga za 15.
 
-PET KVIZOVA
+SEDAM KVIZOVA
 • Gradovi: Izbor – izaberi glavni grad među četiri ponuđena
 • Gradovi: Unos – upiši glavni grad
 • Zastave: Izbor – izaberi državu kojoj pripada zastava
 • Zastave: Unos – upiši naziv države samo na osnovu zastave
+• Mapa: Izbor – izaberi državu označenu na mapi kontinenta
+• Mapa: Unos – upiši naziv označene države
 • Pronađi državu – vidiš glavni grad i tražiš njegovu državu
 
 Pogrešni odgovori su uglavnom sa istog kontinenta, pa nagađanje neće mnogo pomoći. Moraćeš da razlikuješ Bratislavu od Ljubljane.
@@ -122,6 +135,15 @@ Dobro došli u Capital King!
 • Vežba bez merenja vremena
 • 13 dostignuća i 8 najboljih na internetu u svakom kvizu
 • Na srpskom i engleskom
+```
+
+### Release notes for the map quizzes (max 500 characters)
+
+```text
+Dva nova kviza: snađi se na mapi!
+• Mapa: Izbor – izaberi označenu državu među četiri ponuđene
+• Mapa: Unos – upiši njen naziv
+• Oba možeš i da vežbaš, za jedan kontinent ili ceo svet
 ```
 
 ## Store settings
