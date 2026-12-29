@@ -57,7 +57,7 @@ Whether you're studying geography, training for quiz night or settling an argume
 
 ```text
 Welcome to Capital King!
-• Five quizzes on 197 capitals and flags
+• Seven quizzes on the capitals, flags and maps of 197 countries
 • Choose from four answers, or type them yourself
 • A new daily challenge every day
 • Practice without a timer
@@ -129,7 +129,7 @@ Bilo da učiš geografiju, spremaš se za kviz ili rešavaš opkladu, proveri ko
 
 ```text
 Dobro došli u Capital King!
-• Pet kvizova sa 197 glavnih gradova i zastava
+• Sedam kvizova: glavni gradovi, zastave i mape 197 država
 • Izaberi jedan od četiri odgovora ili ga upiši
 • Svakog dana novi izazov
 • Vežba bez merenja vremena
