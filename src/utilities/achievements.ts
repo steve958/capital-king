@@ -39,7 +39,7 @@ export function getAchievements(): Achievement[] {
         { id: 'score100', icon: '🏰', progress: best, target: 100 },
         { id: 'perfect', icon: '👑', progress: best, target: loadCountries().length },
         { id: 'typed25', icon: '⌨️', progress: bestTyped, target: 25 },
-        { id: 'allModes', icon: '🎯', progress: modesWithTen, target: gameModes.length },
+        { id: 'allModes', icon: '🎯', progress: modesWithTen, target: 5 },
         { id: 'continent', icon: '🚩', progress: wonContinents, target: 1 },
         { id: 'allContinents', icon: '🌐', progress: wonContinents, target: continents.length },
         { id: 'dailyPerfect', icon: '⭐', progress: daily.perfectDays, target: 1 },

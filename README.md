@@ -10,6 +10,10 @@ npm run dev      # development server
 npm run build    # production build in dist/
 ```
 
+## Maps
+
+The map quizzes use `src/assets/data/maps.json`, which `scripts/build-maps.mjs` makes from [Natural Earth](https://www.naturalearthdata.com) borders (public domain). Run it again after changing `countries.json`; the steps, the framing of each continent and the changes to disputed borders are in the script. It can also write a page that shows every country's map.
+
 ## Android
 
 Requires Node 22+ and Android Studio with Android SDK 36.

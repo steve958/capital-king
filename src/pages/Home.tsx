@@ -109,9 +109,14 @@ const Home: React.FC = () => {
                 {tile(t.capitalsTile, 'capitals', 'capitals-typed', '.06s')}
                 {tile(t.flagsTile, 'flags', 'flags-typed', '.12s')}
             </Stack>
+            <Card className="rise" style={{ display: 'flex', alignItems: 'center', gap: '6px', padding: '8px 10px', animationDelay: '.18s' }}>
+                <Typography component="h2" sx={{ flex: 1, fontSize: '1.3rem', fontWeight: 600, lineHeight: 1, marginLeft: '4px' }}>{t.mapTile}</Typography>
+                {modeButton('map', t.choose)}
+                {modeButton('map-typed', t.type)}
+            </Card>
             <Button
                 className="rise"
-                style={{ animationDelay: '.18s' }}
+                style={{ animationDelay: '.24s' }}
                 onClick={() => navigate('/game/countries')}
                 sx={{ minHeight: '52px', fontSize: '1.15rem', backgroundColor: 'background.paper' }}
             >

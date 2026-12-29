@@ -1,9 +1,9 @@
 import { strings } from '../i18n/strings'
-import { isCapitalAnswer, isCountryAnswer } from './answers'
+import { isCapitalAnswer, isCountryAnswer, isFlagAnswer } from './answers'
 import { getCapitalName, getCountryName } from './countryNames'
 import { Country } from './dataLoader'
 
-export type GameModeId = 'capitals' | 'capitals-typed' | 'flags' | 'flags-typed' | 'countries'
+export type GameModeId = 'capitals' | 'capitals-typed' | 'flags' | 'flags-typed' | 'map' | 'map-typed' | 'countries'
 
 export interface GameMode {
     id: GameModeId
@@ -13,6 +13,8 @@ export interface GameMode {
     getQuestion: (country: Country) => string
     /** Whether the flag is what the player must recognise, just decoration, or left out because it gives the answer away */
     flag: 'question' | 'shown' | 'hidden'
+    /** Whether the player must recognise the country on a map */
+    map?: boolean
     secondsPerQuestion: number
     /** Whether the player types the answer instead of choosing from four options */
     typed: boolean
@@ -67,6 +69,30 @@ export const gameModes: GameMode[] = [
         typed: true,
         scoresCollection: 'scores_flags_typed',
         getAnswer: getCountryName,
+        isCorrect: isFlagAnswer
+    },
+    {
+        id: 'map',
+        get name() { return strings().modes.map },
+        getQuestion: () => strings().whichCountry,
+        flag: 'hidden',
+        map: true,
+        secondsPerQuestion: 8,
+        typed: false,
+        scoresCollection: 'scores_map',
+        getAnswer: getCountryName,
+        isCorrect: (country, answer) => answer === getCountryName(country)
+    },
+    {
+        id: 'map-typed',
+        get name() { return strings().modes.mapTyped },
+        getQuestion: () => strings().whichCountry,
+        flag: 'hidden',
+        map: true,
+        secondsPerQuestion: 15,
+        typed: true,
+        scoresCollection: 'scores_map_typed',
+        getAnswer: getCountryName,
         isCorrect: isCountryAnswer
     },
     {
@@ -81,6 +107,11 @@ export const gameModes: GameMode[] = [
         isCorrect: (country, answer) => answer === getCountryName(country)
     }
 ]
+
+/** Whether the question is a picture, a flag or a map, which has to load before the player can answer. */
+export function isPictureQuestion(mode: GameMode): boolean {
+    return mode.flag === 'question' || mode.map === true
+}
 
 /** Finds a mode by the ID in a URL, falling back to the capitals quiz. */
 export function getGameMode(id: string | null | undefined): GameMode {

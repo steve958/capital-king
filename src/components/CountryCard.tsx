@@ -5,6 +5,7 @@ import { Clock, getClockStyle } from '../utilities/clock'
 import { getCapitalName, getCountryName } from '../utilities/countryNames'
 import { Country } from '../utilities/dataLoader'
 import { GameMode } from '../utilities/gameModes'
+import CountryMap from './CountryMap'
 import FlagImage from './FlagImage'
 
 interface CountryCardProps {
@@ -19,12 +20,12 @@ interface CountryCardProps {
     /** The seconds left */
     timer: React.ReactNode
     onSelect: (option: string) => void
-    onFlagLoad: () => void
+    onPictureLoad: () => void
 }
 
 /** A question with four options. Give it a key per country, so that each question appears with its animation. */
 const CountryCard: React.FC<CountryCardProps> = ({
-    mode, country, options, result, givenAnswer, clock, timer, onSelect, onFlagLoad
+    mode, country, options, result, givenAnswer, clock, timer, onSelect, onPictureLoad
 }) => {
     const t = strings()
 
@@ -47,7 +48,11 @@ const CountryCard: React.FC<CountryCardProps> = ({
                     )}
                 </svg>
                 <div className="ring-content">
-                    {mode.flag === 'hidden' ? (
+                    {mode.map ? (
+                        <div style={{ width: '90%', height: '90%' }}>
+                            <CountryMap country={country} label={t.mapToIdentify} onLoad={onPictureLoad} />
+                        </div>
+                    ) : mode.flag === 'hidden' ? (
                         <Typography
                             component="p"
                             data-capital
@@ -60,7 +65,7 @@ const CountryCard: React.FC<CountryCardProps> = ({
                             <FlagImage
                                 flagUrl={country.flag}
                                 alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
-                                onLoad={onFlagLoad}
+                                onLoad={onPictureLoad}
                             />
                         </div>
                     )}

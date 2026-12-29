@@ -4,6 +4,7 @@ import { GameRules, GameState, useGameLogic } from '../hooks/useGameLogic'
 import { strings } from '../i18n/strings'
 import { playEffect } from '../utilities/effects'
 import { Clock } from '../utilities/clock'
+import { isPictureQuestion } from '../utilities/gameModes'
 import CountryCard from './CountryCard'
 import Globe from './Globe'
 import Header from './Header'
@@ -26,7 +27,7 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
     const { gameState, submitAnswer, nextQuestion, finish } = useGameLogic(rules)
     const { currentCountry, options, marks, result, givenAnswer, finished, winner } = gameState
 
-    const [loadedFlag, setLoadedFlag] = useState('')
+    const [loadedCountry, setLoadedCountry] = useState('')
     const mistakeTime = useRef(0)
 
     useEffect(() => {
@@ -59,10 +60,10 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
         if (Date.now() - mistakeTime.current > 500) nextQuestion()
     }
 
-    const handleFlagLoad = () => setLoadedFlag(currentCountry.flag)
+    const handlePictureLoad = () => setLoadedCountry(currentCountry.country_name)
 
-    // When the flag is the question, the clock waits until it can be seen
-    const canStart = mode.flag !== 'question' || loadedFlag === currentCountry.flag
+    // When a flag or map is the question, the clock waits until it can be seen
+    const canStart = !isPictureQuestion(mode) || loadedCountry === currentCountry.country_name
     const clock: Clock = !timed ? 'none' : result ? 'stopped' : canStart ? 'running' : 'waiting'
     const timer = clock === 'running' && (
         <QuestionTimer
@@ -88,7 +89,7 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
                         timer={timer}
                         onSubmit={handleAnswer}
                         onNext={handleNext}
-                        onFlagLoad={handleFlagLoad}
+                        onPictureLoad={handlePictureLoad}
                     />
                 ) : (
                     <CountryCard
@@ -101,7 +102,7 @@ const QuizGame: React.FC<QuizGameProps> = ({ title, rules: initialRules, onMarks
                         clock={clock}
                         timer={timer}
                         onSelect={handleAnswer}
-                        onFlagLoad={handleFlagLoad}
+                        onPictureLoad={handlePictureLoad}
                     />
                 )}
                 {/* Always takes up its space, so nothing jumps when "Next" appears */}

@@ -9,6 +9,7 @@ import { getCapitalName, getCountryName } from '../utilities/countryNames'
 import { Country } from '../utilities/dataLoader'
 import { GameMode } from '../utilities/gameModes'
 import { getPersonalBest, savePersonalBest } from '../utilities/personalBest'
+import CountryMap from './CountryMap'
 import FlagImage from './FlagImage'
 import MissedCountries from './MissedCountries'
 import NewAchievements from './NewAchievements'
@@ -54,14 +55,20 @@ const GameResult: React.FC<GameResultProps> = ({ mode, state, practice, continen
 
             {!practice && !winner && currentCountry && (
                 <div>
-                    <div style={{ height: '120px', marginBottom: '12px' }}>
-                        <FlagImage flagUrl={currentCountry.flag} alt={t.flagOf(getCountryName(currentCountry))} />
-                    </div>
+                    {mode.map ? (
+                        <div style={{ width: '200px', height: '200px', margin: '0 auto 12px' }}>
+                            <CountryMap country={currentCountry} label={getCountryName(currentCountry)} />
+                        </div>
+                    ) : (
+                        <div style={{ height: '120px', marginBottom: '12px' }}>
+                            <FlagImage flagUrl={currentCountry.flag} alt={t.flagOf(getCountryName(currentCountry))} />
+                        </div>
+                    )}
                     <Typography textAlign="center">
                         {givenAnswer === undefined ? t.timeUp : t.youAnswered(givenAnswer)}
                     </Typography>
                     <Typography textAlign="center" sx={{ fontWeight: 700 }}>
-                        {mode.flag === 'question'
+                        {mode.map ? t.itIs(getCountryName(currentCountry)) : mode.flag === 'question'
                             ? t.thisIsFlagOf(getCountryName(currentCountry))
                             : `${getCountryName(currentCountry)}: ${getCapitalName(currentCountry)}`}
                     </Typography>

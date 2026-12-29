@@ -13,7 +13,7 @@ service cloud.firestore {
 
     // One collection per game mode, see src/utilities/gameModes.ts.
     function isScoreCollection(name) {
-      return name in ['scores', 'scores_capitals_typed', 'scores_flags', 'scores_flags_typed', 'scores_countries'];
+      return name in ['scores', 'scores_capitals_typed', 'scores_flags', 'scores_flags_typed', 'scores_map', 'scores_map_typed', 'scores_countries'];
     }
 
     // Scores can't be edited or deleted from the app.

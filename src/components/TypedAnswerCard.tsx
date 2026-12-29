@@ -4,7 +4,8 @@ import { strings } from '../i18n/strings'
 import { Clock, getClockStyle } from '../utilities/clock'
 import { getCountryName } from '../utilities/countryNames'
 import { Country } from '../utilities/dataLoader'
-import { GameMode } from '../utilities/gameModes'
+import { GameMode, isPictureQuestion } from '../utilities/gameModes'
+import CountryMap from './CountryMap'
 import FlagImage from './FlagImage'
 
 interface TypedAnswerCardProps {
@@ -19,12 +20,12 @@ interface TypedAnswerCardProps {
     timer: React.ReactNode
     onSubmit: (answer: string) => void
     onNext: () => void
-    onFlagLoad: () => void
+    onPictureLoad: () => void
 }
 
 /** Stays mounted between questions, so the phone's keyboard stays open. */
 const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
-    mode, country, result, canSkip, clock, timer, onSubmit, onNext, onFlagLoad
+    mode, country, result, canSkip, clock, timer, onSubmit, onNext, onPictureLoad
 }) => {
     const t = strings()
     const [answer, setAnswer] = useState('')
@@ -59,25 +60,29 @@ const TypedAnswerCard: React.FC<TypedAnswerCardProps> = ({
                         {timer}
                     </Stack>
                 )}
-                {/* A flag on its own says what to do; the text field's label does the rest */}
-                {mode.flag !== 'question' && (
+                {/* A flag or map on its own says what to do; the text field's label does the rest */}
+                {!isPictureQuestion(mode) && (
                     <Typography variant="h6" component="h1" textAlign="center" gutterBottom>
                         {mode.getQuestion(country)}
                     </Typography>
                 )}
-                <div key={country.country_name} className="typed-flag pop">
-                    <FlagImage
-                        flagUrl={country.flag}
-                        alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
-                        onLoad={onFlagLoad}
-                    />
+                <div key={country.country_name} className={mode.map ? 'typed-map pop' : 'typed-flag pop'}>
+                    {mode.map ? (
+                        <CountryMap country={country} label={t.mapToIdentify} onLoad={onPictureLoad} />
+                    ) : (
+                        <FlagImage
+                            flagUrl={country.flag}
+                            alt={mode.flag === 'question' ? t.flagToIdentify : t.flagOf(getCountryName(country))}
+                            onLoad={onPictureLoad}
+                        />
+                    )}
                 </div>
                 <Stack component="form" direction="row" spacing={1} onSubmit={handleSubmit} sx={{ alignItems: 'flex-start' }}>
                     <TextField
                         autoFocus
                         fullWidth
                         size="small"
-                        label={mode.flag === 'question' ? t.countryName : t.capitalCity}
+                        label={isPictureQuestion(mode) ? t.countryName : t.capitalCity}
                         value={answer}
                         onChange={(e) => setAnswer(e.target.value)}
                         color={result === 'correct' ? 'success' : 'primary'}

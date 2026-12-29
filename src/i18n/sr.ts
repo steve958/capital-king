@@ -10,6 +10,8 @@ export const sr: Strings = {
         capitalsTyped: 'Gradovi: Unos',
         flags: 'Zastave: Izbor',
         flagsTyped: 'Zastave: Unos',
+        map: 'Mapa: Izbor',
+        mapTyped: 'Mapa: Unos',
         countries: 'Pronađi državu'
     },
     whichCountry: 'Koja je ovo država?',
@@ -19,6 +21,7 @@ export const sr: Strings = {
     // Home
     capitalsTile: 'Gradovi',
     flagsTile: 'Zastave',
+    mapTile: 'Mapa',
     choose: 'Izbor',
     type: 'Unos',
     dailyInfo: '10 pitanja, jedan pokušaj',
@@ -65,6 +68,8 @@ export const sr: Strings = {
     flagOf: (country) => `Zastava: ${country}`,
     flagToIdentify: 'Zastava koju treba prepoznati',
     flagNotAvailable: 'Zastava nije dostupna',
+    mapToIdentify: 'Mapa sa državom koju treba prepoznati',
+    mapNotAvailable: 'Mapa nije dostupna',
     retry: 'Pokušaj ponovo',
 
     // Results
@@ -118,7 +123,7 @@ export const sr: Strings = {
         score100: ['Kraljevski savetnik', 'Osvoji 100 poena u bilo kom kvizu'],
         perfect: ['Capital King', 'Pogodi sve države u bilo kom kvizu'],
         typed25: ['Kraljevski pisar', 'Osvoji 25 poena u kvizu sa unosom'],
-        allModes: ['Svestrani igrač', 'Osvoji 10 poena u svakom kvizu'],
+        allModes: ['Svestrani igrač', 'Osvoji 10 poena u 5 različitih kvizova'],
         continent: ['Osvajač', 'Završi jedan kontinent bez vežbe'],
         allContinents: ['Imperator', 'Završi sve kontinente bez vežbe'],
         dailyPerfect: ['Savršen dan', 'Odgovori tačno na sva dnevna pitanja'],

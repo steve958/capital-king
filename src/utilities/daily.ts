@@ -50,7 +50,8 @@ function seededRandom(seed: number): () => number {
 /** The day's questions, which are the same for everyone. The quiz changes from day to day. */
 export function getDailyChallenge(day: number): DailyChallenge {
     const countries = loadCountries()
-    const modes = gameModes.filter(mode => !mode.typed)
+    // The map quiz is left out: adding a mode changes every day's quiz, so older versions of the app would get a different one
+    const modes = gameModes.filter(mode => !mode.typed && !mode.map)
     const mode = modes[day % modes.length]
     const random = seededRandom(day)
     const questions = shuffleArray(countries, random).slice(0, DAILY_QUESTIONS)

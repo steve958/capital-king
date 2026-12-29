@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capital King map preview</title>
+<style>
+    body { margin: 0; padding: 0 16px 32px; background: #0a2b35; color: #fff; font: 16px system-ui, sans-serif; }
+    header { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; padding: 12px 0; background: #0a2b35; }
+    h1 { font-size: 1.2rem; margin: 0; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+    svg { display: block; width: 220px; height: 220px; margin: 0 auto 8px; border-radius: 50%; background: #12404b; }
+    path { stroke: #12404b; stroke-width: .7; vector-effect: non-scaling-stroke; }
+    .land { fill: #2a5a62; } .country { fill: #a8e6b0; }
+    .target { fill: #ff6f61; stroke: #ff6f61; stroke-width: 1.5; }
+    circle { fill: none; stroke: #ffd54f; stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+    .hide .name { visibility: hidden; }
+</style>
+<header>
+    <h1>Map preview</h1>
+    <select id="continent" aria-label="Continent"></select>
+    <label><input type="checkbox" id="hide"> Hide names</label>
+    <label><input type="checkbox" id="whole"> Whole continent, no zoom</label>
+    <span>Click a map to show or hide its zoom.</span>
+</header>
+<main class="grid"></main>
+<script>
+/*DATA*/
+const grid = document.querySelector('main'), select = document.getElementById('continent')
+const whole = document.getElementById('whole'), hide = document.getElementById('hide')
+select.innerHTML = Object.keys(maps).map(c => `<option>${c}</option>`).join('')
+if (location.hash) select.value = decodeURIComponent(location.hash.slice(1))
+const viewBox = ([x, y, r]) => `${x - r} ${y - r} ${2 * r} ${2 * r}`
+function show() {
+    const map = maps[select.value]
+    const symbol = `<svg style="position:absolute;width:0;height:0"><g id="base"><path class="land" d="${map.land}"/><path class="country" d="${Object.values(map.countries).map(c => c.d).join('')}"/></g></svg>`
+    grid.innerHTML = symbol + countries.filter(c => c.continent === select.value).map(c => {
+        const { d, view, markers = [] } = map.countries[c.code]
+        return `<button data-view="${viewBox(view)}"><svg viewBox="${whole.checked ? '0 0 1000 1000' : viewBox(view)}"><use href="#base"/><path class="target" d="${d}"/>${markers.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</svg><span class="name">${c.name}</span></button>`
+    }).join('')
+}
+grid.onclick = event => {
+    const button = event.target.closest('button')
+    if (!button) return
+    const svg = button.querySelector('svg'), full = '0 0 1000 1000'
+    svg.setAttribute('viewBox', svg.getAttribute('viewBox') === full ? button.dataset.view : full)
+}
+hide.onchange = () => grid.classList.toggle('hide', hide.checked)
+select.onchange = whole.onchange = show
+show()
+</script>
+</html>

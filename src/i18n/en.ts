@@ -7,6 +7,8 @@ export const en = {
         capitalsTyped: 'Capitals: Type',
         flags: 'Flags: Choose',
         flagsTyped: 'Flags: Type',
+        map: 'Map: Choose',
+        mapTyped: 'Map: Type',
         countries: 'Capital to Country'
     },
     whichCountry: 'Which country is this?',
@@ -16,6 +18,7 @@ export const en = {
     // Home
     capitalsTile: 'Capitals',
     flagsTile: 'Flags',
+    mapTile: 'Map',
     choose: 'Choose',
     type: 'Type',
     dailyInfo: '10 questions, one try',
@@ -62,6 +65,8 @@ export const en = {
     flagOf: (country: string) => `Flag of ${country}`,
     flagToIdentify: 'Flag to identify',
     flagNotAvailable: 'Flag not available',
+    mapToIdentify: 'Map with the country to identify',
+    mapNotAvailable: 'Map not available',
     retry: 'Retry',
 
     // Results
@@ -115,7 +120,7 @@ export const en = {
         score100: ['Royal Advisor', 'Score 100 in any quiz'],
         perfect: ['Capital King', 'Get every country right in any quiz'],
         typed25: ['Royal Scribe', 'Score 25 in a typed quiz'],
-        allModes: ['All-Rounder', 'Score 10 in every quiz'],
+        allModes: ['All-Rounder', 'Score 10 in 5 different quizzes'],
         continent: ['Conqueror', 'Finish a continent without practice'],
         allContinents: ['Emperor', 'Finish every continent without practice'],
         dailyPerfect: ['Perfect Day', 'Get every daily question right'],

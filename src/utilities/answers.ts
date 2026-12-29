@@ -120,11 +120,13 @@ function getCountryNames(name: string): string[] {
 }
 
 export function isCountryAnswer(country: Country, answer: string): boolean {
+    return matches(answer, getCountryNames(country.country_name))
+}
+
+/** For a country recognised by its flag. */
+export function isFlagAnswer(country: Country, answer: string): boolean {
     const lookalike = lookalikeFlags[country.country_name]
-    return matches(answer, [
-        ...getCountryNames(country.country_name),
-        ...(lookalike ? getCountryNames(lookalike) : [])
-    ])
+    return isCountryAnswer(country, answer) || (lookalike !== undefined && matches(answer, getCountryNames(lookalike)))
 }
 
 export function isCapitalAnswer(country: Country, answer: string): boolean {
