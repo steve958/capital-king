@@ -7,7 +7,7 @@ English is the default language. Add Serbian under Store listings > Manage trans
 ### App name (max 30 characters)
 
 ```text
-Capital King: World Capitals
+Capital King: Geography Quiz
 ```
 
 ### Short description (max 80 characters)
@@ -79,7 +79,7 @@ Two new quizzes: find your way around the map!
 ### App name (max 30 characters)
 
 ```text
-Capital King: Glavni gradovi
+Capital King: Geografski kviz
 ```
 
 ### Short description (max 80 characters)
