@@ -186,6 +186,7 @@ All files are in `docs/play-store/`.
 | Asset | File | Requirement |
 | --- | --- | --- |
 | App icon | `icon-512.png` | 512 × 512 PNG, up to 1 MB |
-| Feature graphic | `feature-graphic-1024x500.png` | 1024 × 500 JPEG or PNG without transparency |
+| Feature graphic, English | `feature-graphic-1024x500.png` | 1024 × 500 JPEG or PNG without transparency |
+| Feature graphic, Serbian | `sr/feature-graphic-1024x500.png` | 1024 × 500 JPEG or PNG without transparency |
 | Phone screenshots, English | `screenshot-1` to `screenshot-7`, in that order | 2 to 8, PNG or JPEG |
 | Phone screenshots, Serbian | `sr/screenshot-1` to `sr/screenshot-7`, in that order | 2 to 8, PNG or JPEG |
